@@ -14,7 +14,7 @@ export function ClinicalPrintForms({
   }, []);
   const [fill, setFill] = useState(false),
     [visit, setVisit] = useState(""),
-    [section, setSection] = useState<"all" | "base" | "visit" | "aftercare">("all"),
+    [section, setSection] = useState<"all" | "base" | "visit" | "visit-plan" | "aftercare">("all"),
     [printing, setPrinting] = useState(false),
     [error, setError] = useState("");
   async function printDocument(action: "print" | "download") {
@@ -74,12 +74,14 @@ export function ClinicalPrintForms({
   return (
     <div className="clinical-form">
       <h3>Izdrukājamie klienta dokumenti</h3>
+      <p className="clinical-help">Klienta dati un kopīgais paraksts ir pirmajā vienošanās lapā. Konkrētās vizītes plānam un piekrišanai ir atsevišķi datu un paraksta lauki; šo lapu vari izdrukāt arī vienu pašu. Drukājot abpusēji, printera logā izvēlies apgriešanu gar garo malu.</p>
       <label>
         Ko drukāt
         <select value={section} onChange={(e) => setSection(e.target.value as typeof section)}>
           <option value="all">Pilns komplekts</option>
           <option value="base">Pamatvienošanās un pirmreizējā anketa</option>
           <option value="visit">Metožu informācija un vizītes piekrišana</option>
+          <option value="visit-plan">Tikai konkrētās vizītes plāns un piekrišana</option>
           <option value="aftercare">Pēckopšanas lapa klientam</option>
         </select>
       </label>

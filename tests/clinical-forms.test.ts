@@ -5,6 +5,18 @@ import { emptyClientCard } from "../lib/clinical-schema";
 test("printable consent templates separate initial intake from visit consent and escape client data", () => {
   const blank = renderClinicalForms();
   assert.equal((blank.match(/class="sheet"/g) || []).length, 6);
+  const pages=blank.match(/<section class="sheet">[\s\S]*?<\/section>/g)!;
+  for(let i=0;i<pages.length;i++){
+    const identified=i===0||i===4;
+    assert.equal(pages[i].includes('<b>Dzimšanas datums</b>'),identified,`Identity on page ${i+1}`);
+    assert.equal(pages[i].includes('class="signatures"'),identified,`Signature on page ${i+1}`);
+  }
+  const plan=renderClinicalForms({section:'visit-plan'});
+  assert.equal((plan.match(/class="sheet"/g)||[]).length,1);
+  assert.ok(plan.includes('Konkrētās vizītes plāns un piekrišana'));
+  assert.ok(plan.includes('<b>Dzimšanas datums</b>'));
+  assert.ok(plan.includes('class="signatures"'));
+  assert.equal((renderClinicalForms({section:'base'}).match(/class="signatures"/g)||[]).length,1);
   assert.ok(blank.includes("piekrišanu tai fiksējam vizītes pielikumā"));
   assert.ok(!blank.includes("Pamatanketu aizpilda sākumā"));
   assert.ok(!blank.includes("Pirms katras vizītes informēju par izmaiņām"));

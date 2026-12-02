@@ -197,7 +197,8 @@ test("Booking lifecycle, isolation, content management and restart persistence",
       assert.equal(contacts.status,200);
       const markup=(await contacts.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'');
       for(const detail of ['Pļaviņu iela 51','mailto:vrskinstinct@gmail.com','tel:+37126054744','sms:+37126054744']) assert.ok(markup.includes(detail),`${prefix} contacts missing ${detail}`);
-      for(const detail of ['Ceriņi','LV-5214','HABALV22','LV73 HABA 0551 0667 7350 3']) assert.ok(!markup.includes(detail),`${prefix} contacts should omit ${detail}`);
+      for(const detail of ['Ceriņi','LV-5214','LV-5201','40203790715','LV40203790715']) assert.ok(markup.includes(detail),`${prefix} company details missing ${detail}`);
+      for(const detail of ['HABALV22','LV73 HABA 0551 0667 7350 3']) assert.ok(!markup.includes(detail),`${prefix} contacts should omit ${detail}`);
       assert.ok(markup.includes('https://www.google.com/maps?cid=14328165829266811010'));
       assert.ok(sitemap.includes(`${prefix}/contacts`));
     }
@@ -340,8 +341,8 @@ test("Booking lifecycle, isolation, content management and restart persistence",
       assert.equal(updatedState.settings.vatNumber,'LV12345678901');
       const manualInput = {
         serviceId: "youth-facial",
-        date: "2026-12-02",
-        time: "11:00",
+        date,
+        time,
         name: "QA Phone Booking",
         phone: "+37120000008",
         email: "",
@@ -359,9 +360,9 @@ test("Booking lifecycle, isolation, content management and restart persistence",
       assert.equal(manualBooking.lang, "lv");
       assert.equal(manualBooking.service_id, "youth-facial");
       assert.equal(manualBooking.date, manualInput.date);
-      assert.equal(manualBooking.start_min, 11 * 60);
+      assert.equal(manualBooking.start_min, Number(time.slice(0,2))*60+Number(time.slice(3,5)));
       assert.equal(manualBooking.end_min - manualBooking.start_min, 60);
-      assert.equal(manualBooking.quoted_price_min, 50);
+      assert.equal(manualBooking.quoted_price_min,date >= '2026-12-01' && date <= '2026-12-31' ? 50 : 60);
       assert.equal(manualBooking.whatsapp_opt_in, 0);
       assert.ok(!("customer_id" in manualBooking));
       assert.ok(!("code" in manualResult));
