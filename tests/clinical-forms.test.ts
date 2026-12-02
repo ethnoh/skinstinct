@@ -20,6 +20,11 @@ test("printable consent templates separate initial intake from visit consent and
   assert.ok(plan.includes('Konkrētās vizītes plāns un piekrišana'));
   assert.ok(plan.includes('<b>Dzimšanas datums</b>'));
   assert.ok(plan.includes('class="signatures"'));
+  assert.ok(plan.includes('<b>Pacienta vārds, uzvārds</b>'));
+  assert.ok(!plan.includes('<b>Tālrunis</b>'));
+  assert.ok(!plan.includes('<b>E-pasts</b>'));
+  assert.ok(plan.includes('<b>Klienta vai likumiskā pārstāvja paraksts</b>'));
+  assert.ok(!plan.includes('<b>Speciālists: Valērija Razujeva</b>'));
   assert.equal((renderClinicalForms({section:'base'}).match(/class="signatures"/g)||[]).length,1);
   assert.ok(blank.includes("piekrišanu tai fiksējam vizītes pielikumā"));
   assert.ok(!blank.includes("Pamatanketu aizpilda sākumā"));

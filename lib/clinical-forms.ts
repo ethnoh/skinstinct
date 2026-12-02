@@ -25,6 +25,10 @@ export function renderClinicalForms(
     section = options.section || "all";
   const identity = () =>
     `<div class="grid">${line("Klients / pacients", c?.name)}${line("Dzimšanas datums", c?.birthDate)}${line("Tālrunis", c?.phone)}${line("E-pasts", c?.email)}</div>`;
+  const visitIdentity = () =>
+    `<div class="grid">${line("Pacienta vārds, uzvārds", c?.name)}${line("Dzimšanas datums", c?.birthDate)}</div>`;
+  const visitSignature = () =>
+    `<div class="signatures">${line("Klienta vai likumiskā pārstāvja paraksts")}</div>`;
   const sheets: string[] = [];
   if (section === "all" || section === "base") {
     sheets.push(`<section class="sheet">${head("Vienošanās par pakalpojumiem un informēšanu", "1")}
@@ -54,9 +58,9 @@ export function renderClinicalForms(
  </tbody></table><p class="warning">SKINSTINCT injekciju procedūras paredzētas tikai pilngadīgām personām. Tām vajadzīga individuāla piemērotības izvērtēšana un konkrētā preparāta aktuālajai instrukcijai atbilstošs plāns. Vecāka piekrišana neatceļ preparāta vai ierīces vecuma ierobežojumus.</p>${line("Papildu riski un individuāli būtiskie apstākļi", "", "tall")}${line("Pārrunāts ar klientu: datums, speciālists")}${foot}</section>`);
   }
   if (section === "all" || section === "visit" || section === "visit-plan") {
-    sheets.push(`<section class="sheet">${head("Konkrētās vizītes plāns un piekrišana", "5")}${identity()}<div class="grid">${line("Vizītes datums", v?.date)}${line("Laiks")}${line("Procedūra", v?.service)}${line("Zona", v?.area)}</div>${line("Indikācija / individuālais mērķis", v?.assessment, "tall")}${line("Preparāts, ierīce, paredzētie soļi", v?.protocol, "tall")}${line("Preparāta nosaukums, REF / partija, derīgums, daudzums", v?.products, "tall")}${line("Individuāli būtiskie riski / kontrindikāciju izvērtējums", "", "tall")}${line("Alternatīvas, arī procedūras neveikšana")}${line("Cena, EUR; atlaide un pamatojums", v?.price == null ? "" : v.price.toFixed(2) + " EUR; " + v.discountNotes)}
+    sheets.push(`<section class="sheet">${head("Konkrētās vizītes plāns un piekrišana", "5")}${visitIdentity()}<div class="grid">${line("Vizītes datums", v?.date)}${line("Laiks")}${line("Procedūra", v?.service)}${line("Zona", v?.area)}</div>${line("Indikācija / individuālais mērķis", v?.assessment, "tall")}${line("Preparāts, ierīce, paredzētie soļi", v?.protocol, "tall")}${line("Preparāta nosaukums, REF / partija, derīgums, daudzums", v?.products, "tall")}${line("Individuāli būtiskie riski / kontrindikāciju izvērtējums", "", "tall")}${line("Alternatīvas, arī procedūras neveikšana")}${line("Cena, EUR; atlaide un pamatojums", v?.price == null ? "" : v.price.toFixed(2) + " EUR; " + v.discountNotes)}
  <p class="check">□ Informēju par veselības, medikamentu, sauļošanās un citu procedūru izmaiņām kopš iepriekšējās vizītes.<br>□ Saprotami izskaidrots mērķis, norise, iespējamais ieguvums, būtiskie riski un alternatīvas; varēju uzdot jautājumus.<br>□ Cena un pēckopšana ir saskaņota. Zinu, kā sazināties nevēlamas reakcijas gadījumā.<br>□ Brīvi piekrītu tieši šajā lapā norādītajai procedūrai.<br>□ Atsakos no norādītās procedūras / metodes (precizēt): __________________________</p>
- <p class="muted">Atzīmē tikai patiesi izrunāto. Paraksta pirms procedūras. Piekrišana neatceļ speciālista pienākumu izvērtēt procedūras piemērotību un ievērot profesionālās kompetences robežas.</p>${sign()}${line("Procedūras norise / reakcija un turpmākie norādījumi", v?.reaction, "tall")}${foot}</section>`);
+ <p class="muted">Atzīmē tikai patiesi izrunāto. Paraksta pirms procedūras. Piekrišana neatceļ speciālista pienākumu izvērtēt procedūras piemērotību un ievērot profesionālās kompetences robežas.</p>${visitSignature()}${line("Procedūras norise / reakcija un turpmākie norādījumi", v?.reaction, "tall")}${foot}</section>`);
   }
   if (section === "all" || section === "aftercare")
     sheets.push(`<section class="sheet">${head("Pēckopšanas norādījumi klientam", "6")}${line("Datums un procedūra", v ? `${v.date} · ${v.service}` : "")}
