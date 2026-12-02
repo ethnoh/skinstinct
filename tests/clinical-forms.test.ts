@@ -15,6 +15,10 @@ test("printable consent templates separate initial intake from visit consent and
   assert.ok(blank.includes('Apsārtums, jutīgums vai pārmērīgs kairinājums.'));
   assert.ok(!blank.includes('nobrāzums'));
   assert.ok(blank.includes('Siltuma diskomforts termiskas iedarbības gadījumā, apsārtums, tūska, nepanesamība.'));
+  assert.ok(!blank.includes('granulomas'));
+  assert.ok(!blank.includes('reta asinsvadu komplikācija'));
+  assert.ok(!blank.includes('redzes traucējumu risks'));
+  assert.ok(blank.includes('Pigmentācijas izmaiņu risku var palielināt pēckopšanas un saules aizsardzības norādījumu neievērošana.'));
   const plan=renderClinicalForms({section:'visit-plan'});
   assert.equal((plan.match(/class="sheet"/g)||[]).length,1);
   assert.ok(plan.includes('Konkrētās vizītes plāns un piekrišana'));
