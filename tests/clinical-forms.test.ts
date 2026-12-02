@@ -9,7 +9,7 @@ test("printable consent templates separate initial intake from visit consent and
   for(let i=0;i<pages.length;i++){
     const identified=i===0||i===4||i===6;
     assert.equal(pages[i].includes('<b>Dzimšanas datums</b>'),identified,`Identity on page ${i+1}`);
-    assert.equal(pages[i].includes('class="signatures"'),identified,`Signature on page ${i+1}`);
+    assert.equal(pages[i].includes('class="signatures"'),identified||i===1,`Signature on page ${i+1}`);
   }
   assert.equal(pages[6],pages[0],'The client receives a matching agreement copy on the final sheet');
   assert.ok(blank.includes('Apsārtums, jutīgums vai pārmērīgs kairinājums.'));
@@ -25,7 +25,7 @@ test("printable consent templates separate initial intake from visit consent and
   assert.ok(!plan.includes('<b>E-pasts</b>'));
   assert.ok(plan.includes('<b>Klienta vai likumiskā pārstāvja paraksts</b>'));
   assert.ok(!plan.includes('<b>Speciālists: Valērija Razujeva</b>'));
-  assert.equal((renderClinicalForms({section:'base'}).match(/class="signatures"/g)||[]).length,1);
+  assert.equal((renderClinicalForms({section:'base'}).match(/class="signatures"/g)||[]).length,2);
   const aftercare=renderClinicalForms({section:'aftercare'});
   for(const removed of ['Datums un procedūra','Dzimšanas datums','E-pasts','paraksts','113','112','Norādījumi izskaidroti un kopija izsniegta']) assert.ok(!aftercare.includes(removed),`Generic aftercare omits ${removed}`);
   assert.ok(aftercare.includes('Papildu norādījumi'));

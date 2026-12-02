@@ -75,7 +75,7 @@ export function ClinicalPrintForms({
     <div className="clinical-form">
       <h3>Izdrukājamie klienta dokumenti</h3>
       <p className="clinical-help">Pilnā komplekta beigās pievienots otrs vienošanās eksemplārs klientam. Drukājot abpusēji, tas sākas uz atsevišķas lapas.</p>
-      <p className="clinical-help">Klienta dati un kopīgais paraksts ir pirmajā vienošanās lapā. Konkrētās vizītes plānam un piekrišanai ir atsevišķi datu un paraksta lauki; šo lapu vari izdrukāt arī vienu pašu. Drukājot abpusēji, printera logā izvēlies apgriešanu gar garo malu.</p>
+      <p className="clinical-help">Klienta pilnie dati ir pirmajā vienošanās lapā. Paraksta vieta ir vienošanās lapā, pirmreizējā veselības anamnēzē un konkrētās vizītes plānā un piekrišanā. Ādas un mājas kopšanas karte un pēckopšanas kartiņa nav jāparaksta. Vizītes piekrišanu vari izdrukāt arī vienu pašu. Drukājot abpusēji, printera logā izvēlies apgriešanu gar garo malu.</p>
       <label>
         Ko drukāt
         <select value={section} onChange={(e) => setSection(e.target.value as typeof section)}>
