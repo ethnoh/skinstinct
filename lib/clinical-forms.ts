@@ -63,12 +63,12 @@ export function renderClinicalForms(
  <p class="muted">Atzīmē tikai patiesi izrunāto. Paraksta pirms procedūras. Piekrišana neatceļ speciālista pienākumu izvērtēt procedūras piemērotību un ievērot profesionālās kompetences robežas.</p>${visitSignature()}${line("Procedūras norise / reakcija un turpmākie norādījumi", v?.reaction, "tall")}${foot}</section>`);
   }
   if (section === "all" || section === "aftercare")
-    sheets.push(`<section class="sheet">${head("Pēckopšanas norādījumi klientam", "6")}${line("Datums un procedūra", v ? `${v.date} · ${v.service}` : "")}
+    sheets.push(`<section class="sheet">${head("Pēckopšanas norādījumi klientam", "6")}
  <h2>Saudzīga kopšana</h2><p>Lieto individuāli ieteiktu attīrīšanu un mitrināšanu. Neberzē ādu un nenoplēs lobīšanos vai kreveles. Atjauno aktīvos līdzekļus, pīlingus un kosmētiku pēc speciālista norādītā laika. Sargā ādu no tiešas saules; lieto piemērotu plaša spektra SPF 30 vai augstāku, ja ādas stāvoklis un saņemtās instrukcijas to pieļauj.</p>
  <h2>Pēc injekcijām</h2><p>Neaiztiec punkciju vietas ar netīrām rokām, nespied papulas un neveic pašmasāžu, ja tā nav īpaši norādīta. Kosmētikas, sporta, saunas, karstuma, baseina un citu procedūru atsākšanas laiku nosaka konkrētais preparāts un speciālista norādījumi. Nelieto zāles un nepārtrauc ārsta izrakstītu terapiju bez saskaņošanas.</p>
- <h2>Individuālais plāns — aizpilda speciālists</h2>${line("Ko drīkst lietot šodien un turpmāk", v?.aftercare, "tall")}${line("Ko nelietot / nedarīt un līdz kuram datumam", "", "tall")}${line("Pieļaujamās reakcijas un sagaidāmais ilgums", "", "tall")}${line("Kontrole / nākamā vizīte", v?.nextPlan)}
- <h2>Kad sazināties nekavējoties</h2><p>Par pieaugošām sāpēm, strauji pieaugošu tūsku, izteiktu karstumu / apsārtumu, strutām, drudzi vai citu negaidītu pasliktināšanos nekavējoties sazinies ar speciālistu vai ārstu. Pēc injekcijas neparasti stipras sāpes, ādas bālums vai tīklveida krāsas pārmaiņas prasa tūlītēju medicīnisku izvērtējumu — negaidi nākamo vizīti.</p><p><b>Ja ir elpošanas grūtības, mēles / rīkles tūska, pēkšņi redzes vai neiroloģiski traucējumi, zvani 113 vai 112.</b></p>
- ${line("Saziņa pēc procedūras", "+371 26054744; akūta apdraudējuma gadījumā 113 / 112")}${line("Norādījumi izskaidroti un kopija izsniegta: datums, speciālists")}${foot}</section>`);
+ <h2>Papildu norādījumi</h2><div class="blank"></div><div class="blank"></div><div class="blank"></div>
+ <h2>Kad sazināties nekavējoties</h2><p>Par pieaugošām sāpēm, strauji pieaugošu tūsku, izteiktu karstumu / apsārtumu, strutām, drudzi vai citu negaidītu pasliktināšanos nekavējoties sazinies ar speciālistu vai ārstu. Pēc injekcijas neparasti stipras sāpes, ādas bālums vai tīklveida krāsas pārmaiņas prasa tūlītēju medicīnisku izvērtējumu — negaidi nākamo vizīti.</p>
+ ${foot}</section>`);
   if (section === "all") sheets.push(sheets[0]);
   return `<!doctype html><html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>SKINSTINCT — klienta dokumenti</title><style>${clinicalFormStyles}</style></head><body>${sheets.join("")}</body></html>`;
 }
