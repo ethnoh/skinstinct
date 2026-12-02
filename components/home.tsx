@@ -278,10 +278,11 @@ export function Home({
           >
             <div className="portrait-image-frame">
               <Image
-                src={settings.aboutImage}
+                src={settings.aboutImage === '/images/valerija-pink-corthe-v12.webp' ? '/images/valerija-pink-corthe-v12-hq.webp' : settings.aboutImage}
                 unoptimized={[
                   "/images/valerija-original-white.jpeg",
                   "/images/valerija-botanical-background.webp",
+                  "/images/valerija-pink-corthe-v12.webp",
                 ].includes(settings.aboutImage)}
                 alt={settings.specialistName}
                 fill
