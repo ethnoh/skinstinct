@@ -4,13 +4,17 @@ import { renderClinicalForms } from "../lib/clinical-forms";
 import { emptyClientCard } from "../lib/clinical-schema";
 test("printable consent templates separate initial intake from visit consent and escape client data", () => {
   const blank = renderClinicalForms();
-  assert.equal((blank.match(/class="sheet"/g) || []).length, 6);
+  assert.equal((blank.match(/class="sheet"/g) || []).length, 7);
   const pages=blank.match(/<section class="sheet">[\s\S]*?<\/section>/g)!;
   for(let i=0;i<pages.length;i++){
-    const identified=i===0||i===4;
+    const identified=i===0||i===4||i===6;
     assert.equal(pages[i].includes('<b>Dzimšanas datums</b>'),identified,`Identity on page ${i+1}`);
     assert.equal(pages[i].includes('class="signatures"'),identified,`Signature on page ${i+1}`);
   }
+  assert.equal(pages[6],pages[0],'The client receives a matching agreement copy on the final sheet');
+  assert.ok(blank.includes('Apsārtums, jutīgums vai pārmērīgs kairinājums.'));
+  assert.ok(!blank.includes('nobrāzums'));
+  assert.ok(blank.includes('Siltuma diskomforts termiskas iedarbības gadījumā, apsārtums, tūska, nepanesamība.'));
   const plan=renderClinicalForms({section:'visit-plan'});
   assert.equal((plan.match(/class="sheet"/g)||[]).length,1);
   assert.ok(plan.includes('Konkrētās vizītes plāns un piekrišana'));

@@ -74,6 +74,7 @@ export function ClinicalPrintForms({
   return (
     <div className="clinical-form">
       <h3>Izdrukājamie klienta dokumenti</h3>
+      <p className="clinical-help">Pilnā komplekta beigās pievienots otrs vienošanās eksemplārs klientam. Drukājot abpusēji, tas sākas uz atsevišķas lapas.</p>
       <p className="clinical-help">Klienta dati un kopīgais paraksts ir pirmajā vienošanās lapā. Konkrētās vizītes plānam un piekrišanai ir atsevišķi datu un paraksta lauki; šo lapu vari izdrukāt arī vienu pašu. Drukājot abpusēji, printera logā izvēlies apgriešanu gar garo malu.</p>
       <label>
         Ko drukāt
