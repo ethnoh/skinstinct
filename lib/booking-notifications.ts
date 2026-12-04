@@ -16,8 +16,11 @@ export function whatsappConfig(lang:Lang) {
  const suffix=lang.toUpperCase();
  const confirmation=process.env[`WHATSAPP_CONFIRMATION_TEMPLATE_${suffix}`];
  const reminder=process.env[`WHATSAPP_REMINDER_TEMPLATE_${suffix}`];
- const ready=process.env.WHATSAPP_ENABLED==='true'&&Boolean(process.env.WHATSAPP_ACCESS_TOKEN&&process.env.WHATSAPP_PHONE_NUMBER_ID&&process.env.WHATSAPP_APP_SECRET&&process.env.WHATSAPP_VERIFY_TOKEN&&confirmation&&reminder);
- return {ready,confirmation,reminder,language:process.env[`WHATSAPP_LANGUAGE_${suffix}`]||{lv:'lv',en:'en',ru:'ru'}[lang]};
+ const provider=process.env.WHATSAPP_PROVIDER||'meta';
+ const credentials=provider==='ycloud'?Boolean(process.env.YCLOUD_API_KEY&&whatsappPhone(process.env.YCLOUD_WHATSAPP_FROM||'')&&process.env.YCLOUD_WABA_ID&&process.env.YCLOUD_WEBHOOK_SECRET):provider==='meta'&&Boolean(process.env.WHATSAPP_ACCESS_TOKEN&&process.env.WHATSAPP_PHONE_NUMBER_ID&&process.env.WHATSAPP_APP_SECRET&&process.env.WHATSAPP_VERIFY_TOKEN);
+ const approved=provider!=='ycloud'||process.env[`WHATSAPP_TEMPLATES_APPROVED_${suffix}`]==='true';
+ const ready=process.env.WHATSAPP_ENABLED==='true'&&credentials&&approved&&Boolean(confirmation&&reminder);
+ return {ready,provider,credentials,approved,confirmation,reminder,language:process.env[`WHATSAPP_LANGUAGE_${suffix}`]||{lv:'lv',en:'en',ru:'ru'}[lang]};
 }
 export function notificationAvailability() {return Object.fromEntries((['lv','en','ru'] as const).map(lang=>[lang,whatsappConfig(lang).ready])) as Record<Lang,boolean>}
 export function enqueueBookingNotifications(booking:Booking,now=Date.now()) {
@@ -38,8 +41,20 @@ export function notificationParameters(booking:Booking,kind:Kind) {
 }
 class SendError extends Error {constructor(public code:string,public retry=false){super(code)}}
 export async function sendWhatsApp(booking:Booking,kind:Kind) {
+ if(!booking.whatsapp_opt_in||booking.status!=='confirmed')throw new SendError('NOT_ELIGIBLE');
  const config=whatsappConfig(booking.lang),to=whatsappPhone(booking.phone);
  if(!config.ready||!to)throw new SendError('NOT_CONFIGURED_OR_INVALID_PHONE');
+ if(config.provider==='ycloud') {
+  let response:Response;
+  try {response=await fetch('https://api.ycloud.com/v2/whatsapp/messages',{method:'POST',headers:{'X-API-Key':process.env.YCLOUD_API_KEY!,'Content-Type':'application/json'},body:JSON.stringify({from:whatsappPhone(process.env.YCLOUD_WHATSAPP_FROM!)!,to,type:'template',externalId:`${booking.id}:${kind}`,filterBlocked:true,filterUnsubscribed:true,template:{name:kind==='confirmation'?config.confirmation:config.reminder,language:{code:config.language},components:[{type:'body',parameters:notificationParameters(booking,kind).map(text=>({type:'text',text:text.replace(/[\n\r\t]+/g,' ').slice(0,1000)}))}]}}),signal:AbortSignal.timeout(15000)})}
+  catch {throw new SendError('DELIVERY_UNKNOWN')}
+  const payload=await response.json().catch(()=>null);
+  if(response.status>=500)throw new SendError('DELIVERY_UNKNOWN');
+  if(!response.ok){const code=String(payload?.error?.code||response.status);throw new SendError(`YCLOUD_${/^[A-Z0-9_]{1,80}$/.test(code)?code:response.status}`,response.status===429)}
+  if(['failed','rejected','filtered'].includes(payload?.status))throw new SendError('YCLOUD_NOT_ACCEPTED');
+  if(typeof payload?.id!=='string')throw new SendError('DELIVERY_UNKNOWN');
+  return payload.id as string;
+ }
  const phoneId=process.env.WHATSAPP_PHONE_NUMBER_ID!;
  const version=process.env.WHATSAPP_GRAPH_VERSION||'v23.0';
  if(!/^\d+$/.test(phoneId)||!/^v\d+\.\d+$/.test(version))throw new SendError('INVALID_PROVIDER_CONFIGURATION');
@@ -69,14 +84,14 @@ export async function processBookingNotifications(now=Date.now(),send=sendWhatsA
   }
   try {
    const providerId=await send(booking,job.kind);
-   connection.prepare("UPDATE booking_notifications SET status='accepted',provider_id=?,error_code=NULL,updated_at=? WHERE id=?").run(providerId,now,job.id);
+   connection.prepare("UPDATE booking_notifications SET status=CASE WHEN status='sending' THEN 'accepted' ELSE status END,provider_id=?,error_code=CASE WHEN status='sending' THEN NULL ELSE error_code END,updated_at=? WHERE id=?").run(providerId,now,job.id);
   } catch(error) {
    const known=error instanceof SendError;
    const retry=known&&error.retry&&job.attempts<4;
-   connection.prepare('UPDATE booking_notifications SET status=?,error_code=?,due_at=?,updated_at=? WHERE id=?').run(retry?'queued':!known||error.code==='DELIVERY_UNKNOWN'?'unknown':'failed',known?error.code:'DELIVERY_UNKNOWN',now+Math.min(3600000,60000*2**job.attempts),now,job.id);
+   connection.prepare("UPDATE booking_notifications SET status=?,error_code=?,due_at=?,updated_at=? WHERE id=? AND status='sending'").run(retry?'queued':!known||error.code==='DELIVERY_UNKNOWN'?'unknown':'failed',known?error.code:'DELIVERY_UNKNOWN',now+Math.min(3600000,60000*2**job.attempts),now,job.id);
   }
  }
 }
 export function notificationSummary() {
- return {available:notificationAvailability(),counts:db().prepare('SELECT status,COUNT(*) AS count FROM booking_notifications GROUP BY status').all(),recent:db().prepare('SELECT id,booking_id,kind,status,error_code,updated_at FROM booking_notifications ORDER BY updated_at DESC LIMIT 20').all()};
+ return {provider:process.env.WHATSAPP_PROVIDER||'meta',enabled:process.env.WHATSAPP_ENABLED==='true',credentialsReady:whatsappConfig('lv').credentials,templates:Object.fromEntries((['lv','en','ru'] as const).map(lang=>{const c=whatsappConfig(lang);return [lang,{named:Boolean(c.confirmation&&c.reminder),approved:c.approved}]})),available:notificationAvailability(),counts:db().prepare('SELECT status,COUNT(*) AS count FROM booking_notifications GROUP BY status').all(),recent:db().prepare('SELECT id,booking_id,kind,status,error_code,updated_at FROM booking_notifications ORDER BY updated_at DESC LIMIT 20').all()};
 }

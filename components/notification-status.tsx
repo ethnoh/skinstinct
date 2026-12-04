@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {api} from '@/lib/client';
-type Summary={available:Record<string,boolean>;counts:{status:string;count:number}[];recent:{id:string;kind:string;status:string;error_code:string|null}[]};
+type Summary={provider:string;enabled:boolean;credentialsReady:boolean;templates:Record<string,{named:boolean;approved:boolean}>;available:Record<string,boolean>;counts:{status:string;count:number}[];recent:{id:string;kind:string;status:string;error_code:string|null}[]};
 export function NotificationStatus() {
  const [state,setState]=useState<Summary|null>(null);
  const [error,setError]=useState(''),[loading,setLoading]=useState(false);
@@ -19,7 +19,8 @@ export function NotificationStatus() {
   <button type="button" className="button button-outline button-small" disabled={loading} onClick={()=>void refresh()}>{loading?'Ielādē…':'Atjaunināt piegādes statusu'}</button>
   {!state?!error&&<p>Ielādē ziņu piegādes statusu...</p>:<>
    <p>{Object.values(state.available).some(Boolean)?'WhatsApp pieslēgums konfigurēts. Piegādi pārbaudi zemāk.':'WhatsApp vēl nav pieslēgts. Klientiem ziņu izvēle netiek rādīta un ziņas netiek solītas.'}</p>
-   <p>{Object.entries(state.available).map(([lang,ready])=>`${lang.toUpperCase()}: ${ready?'konfigurēts':'nav pieslēgts'}`).join(' · ')}</p>
+   <p>Pakalpojums: {state.provider==='ycloud'?'YCloud':'Meta'}. Piekļuves dati: {state.credentialsReady?'saglabāti':'nav pilnīgi'}. Automātiskā sūtīšana: {state.enabled?'ieslēgta':'izslēgta'}.</p>
+   <p>{Object.entries(state.available).map(([lang,ready])=>`${lang.toUpperCase()}: ${ready?'konfigurēts':!state.templates[lang]?.named?'nav norādītas veidnes':!state.templates[lang]?.approved?'veidņu apstiprinājums nav pārbaudīts':'sūtīšana nav ieslēgta'}`).join(' · ')}</p>
    <p>Ziņas saņem tikai klienti, kas to atzīmējuši pierakstā. Atgādinājums paredzēts 24 stundas pirms vizītes; vēlākam pierakstam sūta tikai apstiprinājumu.</p>
    {state.counts.length>0&&<ul>{state.counts.map(row=><li key={row.status}>{labels[row.status]||row.status}: {row.count}</li>)}</ul>}
    {state.recent.length>0&&<details><summary>Pēdējo ziņu statuss</summary><ul>{state.recent.map(row=><li key={row.id}>{row.kind==='reminder'?'Atgādinājums':'Apstiprinājums'}: {labels[row.status]||row.status}{row.error_code?` (${row.error_code})`:''}</li>)}</ul></details>}

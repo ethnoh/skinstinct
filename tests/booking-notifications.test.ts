@@ -16,6 +16,27 @@ function booking(overrides:Partial<Booking>={}) {
  return value;
 }
 after(()=>db().close());
+test('YCloud sending remains gated by approval and consent and sends eight template parameters',async()=>{
+ const savedFetch=globalThis.fetch;
+ const settings={WHATSAPP_PROVIDER:'ycloud',WHATSAPP_ENABLED:'true',YCLOUD_API_KEY:'test-key',YCLOUD_WHATSAPP_FROM:'+37126054744',YCLOUD_WABA_ID:'test-account',YCLOUD_WEBHOOK_SECRET:'test-secret',WHATSAPP_CONFIRMATION_TEMPLATE_LV:'skinstinct_confirmation',WHATSAPP_REMINDER_TEMPLATE_LV:'skinstinct_reminder',WHATSAPP_TEMPLATES_APPROVED_LV:'false'};
+ for(const [key,value] of Object.entries(settings))process.env[key]=value;
+ try {
+  assert.equal(notificationAvailability().lv,false);
+  process.env.WHATSAPP_TEMPLATES_APPROVED_LV='true';
+  let calls=0;
+  globalThis.fetch=async(url,init)=>{calls++;assert.equal(url,'https://api.ycloud.com/v2/whatsapp/messages');const body=JSON.parse(String(init?.body));assert.equal(body.template.components[0].parameters.length,8);assert.equal(body.from,'+37126054744');assert.equal(body.to,'+37120000000');assert.match(body.externalId,/:confirmation$/);return Response.json({id:'ycloud-test',status:'accepted'})};
+  await assert.rejects(sendWhatsApp(booking({whatsapp_opt_in:0}),'confirmation'));
+  assert.equal(calls,0);
+  assert.equal(await sendWhatsApp(booking(),'confirmation'),'ycloud-test');assert.equal(calls,1);
+  const {applyYCloudStatus}=await import('../lib/ycloud-webhook');
+  db().prepare('DELETE FROM booking_notifications').run();
+  const raced=booking();enqueueBookingNotifications(raced,now);
+  globalThis.fetch=async()=>{applyYCloudStatus({type:'whatsapp.message.updated',whatsappMessage:{id:'early-delivery',from:'+37126054744',wabaId:'test-account',externalId:`${raced.id}:confirmation`,status:'delivered'}});throw Error('response lost after delivery')};
+  await processBookingNotifications(now);
+  const result=db().prepare("SELECT status,provider_id FROM booking_notifications WHERE booking_id=? AND kind='confirmation'").get(raced.id) as {status:string;provider_id:string};
+  assert.equal(result.status,'delivered');assert.equal(result.provider_id,'early-delivery');
+ }finally{globalThis.fetch=savedFetch;for(const key of Object.keys(settings))delete process.env[key]}
+});
 test('WhatsApp requires explicit opt-in, normalizes phone numbers and queues only one future reminder',()=>{
  assert.equal(whatsappPhone('26 054 744'),'+37126054744');assert.equal(whatsappPhone('00371 26054744'),'+37126054744');assert.equal(whatsappPhone('not a number'),null);
  assert.deepEqual(notificationAvailability(),{lv:false,en:false,ru:false});

@@ -2,19 +2,19 @@
 
 ## YCloud coexistence setup
 
-The owner's existing Business app number is connected through YCloud coexistence. The API key is stored only in the owner service as `YCLOUD_API_KEY`. The direct Meta sending adapter below has not yet been replaced or activated for YCloud.
+The owner's existing Business app number is connected through YCloud coexistence. The API key is stored only in the owner service as `YCLOUD_API_KEY`. The YCloud sending adapter is implemented but remains disabled until templates and an owner delivery test are verified. Set WHATSAPP_PROVIDER=ycloud; require WHATSAPP_TEMPLATES_APPROVED_LV=true only after checking both Latvian templates. Existing per-language template name variables also apply to YCloud.
 
 Register `https://skinstinct.lv/api/ycloud` for only `whatsapp.message.updated`. After registration, store the endpoint signing secret as `YCLOUD_WEBHOOK_SECRET`, the exact sending number as `YCLOUD_WHATSAPP_FROM`, and the account ID as `YCLOUD_WABA_ID` in owner service variables. Do not paste secrets into chat or commit them. The receiver returns 503 until its secret is configured. It verifies timestamped HMAC-SHA256 over the raw bytes, rejects signatures older than five minutes, and commits only known outbound delivery statuses. Wrong account/sender and incoming chats are ignored. Repeated or out-of-order receipts cannot downgrade delivered/read statuses. Database failures return 503 for provider redelivery.
 
 Reference: https://docs.ycloud.com/en/api-reference/guides/api-fundamentals/implement-a-webhook-receiver.md
 
-This receiver does not enable outbound sending. Keep `WHATSAPP_ENABLED` disabled until the YCloud sending adapter, approved templates, privacy text and owner delivery test are complete.
+The receiver and sender do not activate themselves. Keep `WHATSAPP_ENABLED` disabled until the YCloud sending adapter, approved templates, privacy text and owner delivery test are complete.
 
 New bookings are inserted as `confirmed` in the same SQLite immediate transaction as the overlap check and quoted price. Existing pending bookings retain their status. WhatsApp delivery failure never cancels a confirmed appointment.
 
 WhatsApp is not active until the owner completes Meta onboarding and the required configuration is present. `/api/notifications/options` returns per-language availability without credentials. The optional, initially unchecked notification choice is shown only for a configured language. Opt-in requires a valid international phone number; Latvian eight-digit numbers are normalized with +371. Consent and its timestamp are stored for that booking only.
 
-## Owner setup
+## Direct Meta setup (alternative to YCloud)
 
 1. Open https://developers.facebook.com/apps and create an app with the WhatsApp use case in the owner's Meta business portfolio. The owner must complete personal, company, phone and payment confirmations required by Meta. No paid provider has been purchased by this implementation.
 2. Register a production sender through a supported onboarding flow. An existing WhatsApp/WhatsApp Business app number requires checking migration or supported coexistence eligibility before changing it. Do not delete or migrate the owner's existing account as an incidental setup step. The site contact phone can remain +37126054744 regardless of the selected automated sender.
@@ -97,3 +97,5 @@ Sources reviewed 2026-11-24:
 - https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview
 - https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages
 - https://developers.facebook.com/documentation/business-messaging/whatsapp/business-phone-numbers/phone-numbers
+
+Staging check on 2026-12-04: outbound sending remains disabled. The saved API key returned empty template and phone-number lists; reconcile the key/account with the owner console before setting approval flags or activating sending. Never log the key or full customer payloads.

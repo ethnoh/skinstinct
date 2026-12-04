@@ -22,12 +22,16 @@ export function applyYCloudStatus(payload:unknown) {
  if(typeof update.id!=='string'||typeof update.status!=='string'||!['sent','delivered','read','failed'].includes(update.status))return;
  const connection=db();
  connection.transaction(()=>{
-  const row=connection.prepare('SELECT id,status FROM booking_notifications WHERE provider_id=?').get(update.id) as {id:string;status:string}|undefined;
+  let row=connection.prepare('SELECT id,status FROM booking_notifications WHERE provider_id=?').get(update.id) as {id:string;status:string}|undefined;
+  if(!row&&typeof update.externalId==='string') {
+   const match=/^([0-9a-f-]{36}):(confirmation|reminder)$/i.exec(update.externalId);
+   if(match)row=connection.prepare("SELECT id,status FROM booking_notifications WHERE booking_id=? AND kind=? AND provider_id IS NULL AND status IN ('sending','unknown')").get(match[1],match[2]) as {id:string;status:string}|undefined;
+  }
   if(!row)return;
   const rank:Record<string,number>={accepted:0,sent:1,delivered:2,read:3};
   const status=update.status as string;
   if(status==='failed'&&['delivered','read'].includes(row.status))return;
   if(status!=='failed'&&(rank[status]??0)<(rank[row.status]??0))return;
-  connection.prepare('UPDATE booking_notifications SET status=?,error_code=?,updated_at=? WHERE id=?').run(status,status==='failed'?'YCLOUD_DELIVERY_FAILED':null,Date.now(),row.id);
+  connection.prepare('UPDATE booking_notifications SET status=?,provider_id=?,error_code=?,updated_at=? WHERE id=?').run(status,update.id,status==='failed'?'YCLOUD_DELIVERY_FAILED':null,Date.now(),row.id);
  }).immediate();
 }
