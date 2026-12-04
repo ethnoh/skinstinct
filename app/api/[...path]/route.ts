@@ -150,6 +150,12 @@ export async function GET(request: NextRequest, context: Context) {
         throw new HttpError(404, "NOT_FOUND");
       }
     }
+    if(route==='admin/availability') {
+      await requireAdmin();
+      const date=dateSchema.parse(query.get('date'));
+      const service=z.string().min(1).max(80).parse(query.get('service'));
+      return ok({date,service,slots:getSlots(date,service,{admin:true})});
+    }
     if (route === "admin") {
       await requireAdmin();
       return ok({

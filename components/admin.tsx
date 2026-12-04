@@ -263,6 +263,9 @@ export function Admin() {
   const [statusFilter, setStatusFilter] = useState("");
   const [dateFilter, setDateFilter] = useState("");
   const [phoneBookingOpen, setPhoneBookingOpen] = useState(false);
+  const [manualDate,setManualDate]=useState(''),[manualService,setManualService]=useState(''),[manualTime,setManualTime]=useState('');
+  const [manualSlots,setManualSlots]=useState<{date:string;service:string;slots:{time:string;available:boolean}[]}|null>(null);
+  const [slotError,setSlotError]=useState('');
   const [editingBlockId, setEditingBlockId] = useState("");
   const [month, setMonth] = useState(
     new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Riga" }).slice(0, 7),
@@ -344,6 +347,26 @@ export function Admin() {
     selectedDay >= bookingDateMin && selectedDay <= bookingDateMax
       ? selectedDay
       : bookingDateMin;
+  const bookingDate=manualDate||phoneBookingDate;
+  const bookingService=manualService||phoneBookingServices[0]?.id||'';
+  const slotsReady=manualSlots?.date===bookingDate&&manualSlots.service===bookingService;
+  const availableSlots=slotsReady?manualSlots.slots.filter(slot=>slot.available):[];
+  const opening=state?.openDays?.find(day=>day.date===bookingDate);
+  const regularHours=state?.settings.schedule[new Date(`${bookingDate}T12:00:00Z`).getUTCDay()];
+  const savedHours=opening?`${time(opening.start_min)}–${time(opening.end_min)}`:regularHours?.enabled?`${regularHours.start}–${regularHours.end}`:'Slēgts';
+  const calendarDate=selectedDay||today;
+  const calendarOpening=state?.openDays?.find(day=>day.date===calendarDate);
+  const calendarRegular=state?.settings.schedule[new Date(`${calendarDate}T12:00:00Z`).getUTCDay()];
+  const calendarStart=calendarOpening?time(calendarOpening.start_min):calendarRegular?.start||'09:00';
+  const calendarEnd=calendarOpening?time(calendarOpening.end_min):calendarRegular?.end||'15:00';
+  useEffect(()=>{
+    if(!phoneBookingOpen||!bookingService)return;
+    let active=true;setManualSlots(null);setSlotError('');setManualTime('');
+    api<{date:string;service:string;slots:{time:string;available:boolean}[]}>(`/api/admin/availability?date=${encodeURIComponent(bookingDate)}&service=${encodeURIComponent(bookingService)}`)
+      .then(data=>{if(active)setManualSlots(data)})
+      .catch(e=>{if(active)setSlotError(errorMessage(e,'lv'))});
+    return ()=>{active=false};
+  },[phoneBookingOpen,bookingDate,bookingService,state]);
   const upcoming = bookings
     .filter((b) => b.date >= today && ["pending", "confirmed"].includes(b.status))
     .sort((a, b) => a.date.localeCompare(b.date) || a.start_min - b.start_min);
@@ -663,7 +686,8 @@ export function Admin() {
                           <select
                             name="serviceId"
                             required
-                            defaultValue={phoneBookingServices[0]?.id || ""}
+                            value={bookingService}
+                            onChange={event=>setManualService(event.target.value)}
                           >
                             {phoneBookingServices.map((service) => (
                               <option key={service.id} value={service.id}>
@@ -679,19 +703,23 @@ export function Admin() {
                             type="date"
                             min={bookingDateMin}
                             max={bookingDateMax}
-                            defaultValue={phoneBookingDate}
+                            value={bookingDate}
+                            onChange={event=>setManualDate(event.target.value)}
                             required
                           />
                         </label>
                         <label>
-                          {"Sākuma laiks"}
-                          <select name="time" defaultValue="09:00" required>
-                            {timeOptions.map((value) => (
+                          {"Sākuma laiks (24 stundu formāts)"}
+                          <select name="time" value={manualTime} onChange={event=>setManualTime(event.target.value)} required disabled={!slotsReady||!!slotError}>
+                            <option value="">{!slotsReady?'Ielādē laikus…':availableSlots.length?'Izvēlies brīvu laiku':'Nav brīvu laiku'}</option>
+                            {availableSlots.map(({time:value}) => (
                               <option key={value} value={value}>{value}</option>
                             ))}
                           </select>
                         </label>
-                        <button className="button" disabled={pending}>
+                        <p className="admin-hint">Saglabātais darba laiks {dateLabel(bookingDate,'lv')}: <strong>{savedHours}</strong>. Izvēlnē redzami tikai brīvie laiki, kuros ietilpst visa procedūra. Darba laika izmaiņas vispirms saglabā kalendārā ar pogu “Saglabāt šīs dienas darba laiku”.</p>
+                        {slotError&&<p className="form-error" role="alert">{slotError}</p>}
+                        <button className="button" disabled={pending||!slotsReady||!availableSlots.some(slot=>slot.time===manualTime)}>
                           <Check size={17} />
                           {"Apstiprināt pierakstu"}
                         </button>
@@ -820,18 +848,18 @@ export function Admin() {
                     </section>
                   )}
                   <section className="admin-panel">
-                    <h2>{"Slēgt laiku pierakstiem"}</h2>
+                    <h2>{"Dienas darba laiks un pārtraukumi"}</h2>
                     <details>
-                      <summary>Atvērt atsevišķu dienu, piemēram, sestdienu</summary>
+                      <summary>Mainīt atsevišķas dienas darba laiku</summary>
                       <p className="admin-hint">Atver tikai izvēlēto datumu. Svētku dienas ir slēgtas. Esošās vizītes saglabājas.</p>
-                      <form key={selectedDay||today} className="form block-form" onSubmit={event=>{
+                      <form key={`${calendarDate}-${calendarStart}-${calendarEnd}`} className="form block-form" onSubmit={event=>{
                         event.preventDefault();const form=new FormData(event.currentTarget);
                         act(()=>api('/api/admin/open-day',{date:form.get('date'),start:form.get('start'),end:form.get('end')}),'Diena atvērta pierakstiem');
                       }}>
                         <label>Datums<input type="date" name="date" required min={today<BOOKING_START?BOOKING_START:today} defaultValue={selectedDay|| (today<BOOKING_START?BOOKING_START:today)} /></label>
-                        <label>No<select name="start" defaultValue="09:00" required>{timeOptions.map((value)=><option key={value} value={value}>{value}</option>)}</select></label>
-                        <label>Līdz<select name="end" defaultValue="15:00" required>{timeOptions.map((value)=><option key={value} value={value}>{value}</option>)}</select></label>
-                        <button className="button button-small" disabled={pending}>Atvērt šo dienu</button>
+                        <label>No<select name="start" defaultValue={calendarStart} required>{timeOptions.map((value)=><option key={value} value={value}>{value}</option>)}</select></label>
+                        <label>Līdz<select name="end" defaultValue={calendarEnd} required>{timeOptions.map((value)=><option key={value} value={value}>{value}</option>)}</select></label>
+                        <button className="button button-small" disabled={pending}>Saglabāt šīs dienas darba laiku</button>
                       </form>
                       <div className="blocks-list">{(state.openDays||[]).map(day=><div key={day.date}>
                         <span>{dateLabel(day.date,'lv')} · {time(day.start_min)}–{time(day.end_min)}</span>
