@@ -331,7 +331,8 @@ test("Booking lifecycle, isolation, content management and restart persistence",
       const occupiedSlots=await(await fetch(extendedUrl,{headers:{Cookie:admin}})).json();
       assert.ok(!occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='16:30'&&slot.available));
       assert.ok(!occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:00'&&slot.available));
-      assert.ok(occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:15'&&slot.available));
+      assert.ok(!occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:15'&&slot.available));
+      assert.ok(occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:30'&&slot.available));
       assert.equal((await post('/api/admin/booking/create',{date:extendedDay,time:'16:30',serviceId:'introductory-treatment',name:'QA Collision',phone:'+37120000006'},admin)).status,409);
       assert.equal((await post('/api/admin/booking',{id:extendedId,status:'cancelled'},admin)).status,200);
       const blockedState=await(await fetch(`${origin}/api/admin`,{headers:{Cookie:admin}})).json();

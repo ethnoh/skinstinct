@@ -146,6 +146,15 @@ export function db() {
     insert.run("price-release-2026-11-23", "true");
   })();
   instance.transaction(() => {
+    const marker='thirty-minute-buffer-release-2026-12-04';
+    if(instance!.prepare('SELECT 1 FROM content WHERE key=?').get(marker))return;
+    const row=instance!.prepare("SELECT value FROM content WHERE key='settings'").get() as {value:string};
+    const settings=JSON.parse(row.value) as SiteSettings;
+    settings.bufferMinutes=30;
+    instance!.prepare("UPDATE content SET value=? WHERE key='settings'").run(JSON.stringify(settings));
+    insert.run(marker,'true');
+  })();
+  instance.transaction(() => {
     const marker = 'introductory-treatment-release-2026-11-23';
     if (instance!.prepare('SELECT 1 FROM content WHERE key=?').get(marker)) return;
     const row = instance!.prepare("SELECT value FROM content WHERE key='services'").get() as {value:string};

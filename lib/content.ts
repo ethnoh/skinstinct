@@ -213,7 +213,7 @@ export const initialSettings: SiteSettings = {
   seoDescription: localSearchDescription,
   bookingEnabled: true,
   bookingNotice: priceBookingNotice,
-  bufferMinutes: 15,
+  bufferMinutes: 30,
   cancellationHours: 24,
   schedule: studioSchedule,
 };
