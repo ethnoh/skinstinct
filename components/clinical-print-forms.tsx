@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { SavedClient, SavedVisit } from "@/lib/clinical-schema";
-import { renderClinicalForms } from "@/lib/clinical-forms";
+import { renderClinicalForms, type ClinicalFormSection } from "@/lib/clinical-forms";
 export function ClinicalPrintForms({
   client,
   visits = [],
@@ -14,7 +14,7 @@ export function ClinicalPrintForms({
   }, []);
   const [fill, setFill] = useState(false),
     [visit, setVisit] = useState(""),
-    [section, setSection] = useState<"all" | "base" | "visit" | "visit-plan" | "aftercare">("all"),
+    [section, setSection] = useState<ClinicalFormSection>("all"),
     [printing, setPrinting] = useState(false),
     [error, setError] = useState("");
   async function printDocument(action: "print" | "download") {
@@ -74,16 +74,18 @@ export function ClinicalPrintForms({
   return (
     <div className="clinical-form">
       <h3>Izdrukājamie klienta dokumenti</h3>
-      <p className="clinical-help">Pilnā komplekta beigās pievienots otrs vienošanās eksemplārs klientam. Drukājot abpusēji, tas sākas uz atsevišķas lapas.</p>
-      <p className="clinical-help">Klienta pilnie dati ir pirmajā vienošanās lapā. Paraksta vieta ir vienošanās lapā, pirmreizējā veselības anamnēzē un konkrētās vizītes plānā un piekrišanā. Ādas un mājas kopšanas karte un pēckopšanas kartiņa nav jāparaksta. Vizītes piekrišanu vari izdrukāt arī vienu pašu. Drukājot abpusēji, printera logā izvēlies apgriešanu gar garo malu.</p>
+      <p className="clinical-help">Pirmreizējais komplekts: divi vienādi vienošanās eksemplāri, parakstāma veselības anamnēze un parakstāms pielikums par metodēm un riskiem. Klienta vienošanās eksemplārs sākas uz atsevišķas lapas arī abpusējā drukā.</p>
+      <p className="clinical-help">Pēckopšanas kartiņu drukā atsevišķi un izsniedz klientam; papildu norādījumus vari pierakstīt ar roku. Ādas un mājas kopšanas karte un vizīšu plāni glabājas datorā un pirmreizējā drukas komplektā nav iekļauti. Vajadzības gadījumā tos vari izdrukāt atsevišķi.</p>
       <label>
         Ko drukāt
         <select value={section} onChange={(e) => setSection(e.target.value as typeof section)}>
-          <option value="all">Pilns komplekts</option>
-          <option value="base">Pamatvienošanās un pirmreizējā anketa</option>
-          <option value="visit">Metožu informācija un vizītes piekrišana</option>
-          <option value="visit-plan">Tikai konkrētās vizītes plāns un piekrišana</option>
-          <option value="aftercare">Pēckopšanas lapa klientam</option>
+          <option value="all">Pirmreizējais komplekts</option>
+          <option value="agreement">Vienošanās divos eksemplāros</option>
+          <option value="anamnesis">Pirmreizējā veselības anamnēze</option>
+          <option value="risks">Vienošanās pielikums: metodes un riski</option>
+          <option value="aftercare">Pēckopšanas kartiņa klientam</option>
+          <option value="skin">Ādas un mājas kopšanas karte (pēc vajadzības)</option>
+          <option value="visit-plan">Vizītes plāns un piekrišana (pēc vajadzības)</option>
         </select>
       </label>
       <label className="clinical-check">

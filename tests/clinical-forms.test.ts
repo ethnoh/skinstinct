@@ -4,14 +4,24 @@ import { renderClinicalForms } from "../lib/clinical-forms";
 import { emptyClientCard } from "../lib/clinical-schema";
 test("printable consent templates separate initial intake from visit consent and escape client data", () => {
   const blank = renderClinicalForms();
-  assert.equal((blank.match(/class="sheet"/g) || []).length, 7);
-  const pages=blank.match(/<section class="sheet">[\s\S]*?<\/section>/g)!;
+  assert.equal((blank.match(/class="sheet(?: client-copy)?"/g) || []).length, 4);
+  const pages=blank.match(/<section class="sheet(?: client-copy)?">[\s\S]*?<\/section>/g)!;
   for(let i=0;i<pages.length;i++){
-    const identified=i===0||i===4||i===6;
+    const identified=i===0||i===3;
     assert.equal(pages[i].includes('<b>Dzimšanas datums</b>'),identified,`Identity on page ${i+1}`);
-    assert.equal(pages[i].includes('class="signatures"'),identified||i===1,`Signature on page ${i+1}`);
+    assert.ok(pages[i].includes('class="signatures"'),`Signature on first-visit document ${i+1}`);
   }
-  assert.equal(pages[6],pages[0],'The client receives a matching agreement copy on the final sheet');
+  assert.equal(pages[3].replace('sheet client-copy','sheet'),pages[0],'The client receives a matching agreement copy on the final sheet');
+  assert.ok(!blank.includes('Ādas un mājas kopšanas karte'));
+  assert.ok(!blank.includes('Konkrētās vizītes plāns un piekrišana'));
+  assert.ok(!blank.includes('Pēckopšanas norādījumi klientam'));
+  const risks=renderClinicalForms({section:'risks'});
+  assert.equal((risks.match(/class="sheet"/g)||[]).length,1);
+  assert.ok(risks.includes('Vienošanās pielikums'));
+  assert.ok(risks.includes('class="signatures"'));
+  const skincare=renderClinicalForms({section:'skin'});
+  assert.ok(skincare.includes('Ādas un mājas kopšanas karte'));
+  assert.ok(!skincare.includes('class="signatures"'));
   assert.ok(blank.includes('Apsārtums, jutīgums vai pārmērīgs kairinājums.'));
   assert.ok(!blank.includes('nobrāzums'));
   assert.ok(blank.includes('Siltuma diskomforts termiskas iedarbības gadījumā, apsārtums, tūska, nepanesamība.'));
@@ -29,7 +39,7 @@ test("printable consent templates separate initial intake from visit consent and
   assert.ok(!plan.includes('<b>E-pasts</b>'));
   assert.ok(plan.includes('<b>Klienta vai likumiskā pārstāvja paraksts</b>'));
   assert.ok(!plan.includes('<b>Speciālists: Valērija Razujeva</b>'));
-  assert.equal((renderClinicalForms({section:'base'}).match(/class="signatures"/g)||[]).length,2);
+  assert.equal((renderClinicalForms({section:'base'}).match(/class="signatures"/g)||[]).length,4);
   const aftercare=renderClinicalForms({section:'aftercare'});
   for(const removed of ['Datums un procedūra','Dzimšanas datums','E-pasts','paraksts','113','112','Norādījumi izskaidroti un kopija izsniegta']) assert.ok(!aftercare.includes(removed),`Generic aftercare omits ${removed}`);
   assert.ok(aftercare.includes('Papildu norādījumi'));
@@ -60,7 +70,7 @@ test("printable consent templates separate initial intake from visit consent and
   assert.ok(!result.includes("<script>"));
   assert.ok(!result.includes("<img"));
   assert.ok(result.includes("&lt;img"));
-  assert.equal((renderClinicalForms({ section: "visit" }).match(/class="sheet"/g) || []).length, 2);
+  assert.equal((renderClinicalForms({ section: "visit" }).match(/class="sheet"/g) || []).length, 1);
   assert.equal(
     (renderClinicalForms({ section: "aftercare" }).match(/class="sheet"/g) || []).length,
     1,
