@@ -10,7 +10,8 @@ test('Latvian holiday dates include Easter and observed May/November holidays',(
  for(const day of ['2026-12-23','2026-12-30','2027-01-04','2026-11-11'])assert.equal(isPublicHoliday(day),false,day);
 });
 
-test('booking follows owner hours and opens only specifically enabled Saturdays, never holidays',async()=>{
+test('booking follows owner hours and opens only specifically enabled Saturdays, never holidays',async(t)=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-01T07:00:00Z')});
  process.env.DATA_DIR=mkdtempSync(path.join(tmpdir(),'skinstinct-hours-'));
  const {db}=await import('../lib/db');
  const {getSlots}=await import('../lib/booking');
@@ -28,5 +29,12 @@ test('booking follows owner hours and opens only specifically enabled Saturdays,
   assert.deepEqual(getSlots('2026-12-25','youth-facial'),[]);
   assert.deepEqual(getSlots('2026-12-31','youth-facial'),[]);
   assert.deepEqual(getSlots('2027-01-01','youth-facial'),[]);
+  for(const date of ['2026-12-16','2026-12-05','2026-12-25']) {
+   const manual=getSlots(date,'skinstinct-signature',{admin:true});
+   assert.ok(manual.some(slot=>slot.time==='19:30'&&slot.available),`${date} admin may book outside public hours`);
+  }
+  db().prepare('INSERT INTO blocks(id,date,start_min,end_min,note) VALUES (?,?,?,?,?)').run('manual-block','2026-12-16',0,1440,'Closed to public');
+  assert.ok(getSlots('2026-12-16','skinstinct-signature').every(slot=>!slot.available));
+  assert.ok(getSlots('2026-12-16','skinstinct-signature',{admin:true}).some(slot=>slot.time==='16:30'&&slot.available));
  }finally{db().close()}
 });

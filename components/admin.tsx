@@ -717,7 +717,7 @@ export function Admin() {
                             ))}
                           </select>
                         </label>
-                        <p className="admin-hint">Saglabātais darba laiks {dateLabel(bookingDate,'lv')}: <strong>{savedHours}</strong>. Izvēlnē redzami tikai brīvie laiki, kuros ietilpst visa procedūra. Darba laika izmaiņas vispirms saglabā kalendārā ar pogu “Saglabāt šīs dienas darba laiku”.</p>
+                        <p className="admin-hint">Manuālu pierakstu vari ievietot arī ārpus darba laika, slēgtā dienā vai bloķētā laikā. Izvēlnē redzami laiki bez pārklāšanās ar esošām vizītēm, ievērojot {state?.settings.bufferMinutes} minūšu starplaiku. Publiskajā kalendārā {dateLabel(bookingDate,'lv')} norādītais darba laiks: <strong>{savedHours}</strong>.</p>
                         {slotError&&<p className="form-error" role="alert">{slotError}</p>}
                         <button className="button" disabled={pending||!slotsReady||!availableSlots.some(slot=>slot.time===manualTime)}>
                           <Check size={17} />

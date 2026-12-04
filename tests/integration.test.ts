@@ -319,8 +319,10 @@ test("Booking lifecycle, isolation, content management and restart persistence",
       const extendedUrl=`${origin}/api/admin/availability?date=${extendedDay}&service=introductory-treatment`;
       assert.equal((await fetch(extendedUrl)).status,401);
       const originalSlots=await(await fetch(extendedUrl,{headers:{Cookie:admin}})).json();
-      assert.ok(!originalSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='16:30'&&slot.available));
-      assert.equal((await post('/api/admin/open-day',{date:extendedDay,start:'09:00',end:'19:00'},admin)).status,200);
+      assert.ok(originalSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='16:30'&&slot.available));
+      const publicSlots=await(await fetch(`${origin}/api/availability?date=${extendedDay}&service=introductory-treatment`)).json();
+      assert.ok(!publicSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='16:30'&&slot.available));
+      assert.equal((await post('/api/admin/block',{date:extendedDay,start:'16:00',end:'19:00',note:'QA manual override'},admin)).status,200);
       const extendedSlots=await(await fetch(extendedUrl,{headers:{Cookie:admin}})).json();
       assert.ok(extendedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='16:30'&&slot.available));
       const extendedBooking=await post('/api/admin/booking/create',{date:extendedDay,time:'16:30',serviceId:'introductory-treatment',name:'QA Extended Hours',phone:'+37120000007'},admin);
@@ -328,8 +330,13 @@ test("Booking lifecycle, isolation, content management and restart persistence",
       const extendedId=(await extendedBooking.json()).booking.id;
       const occupiedSlots=await(await fetch(extendedUrl,{headers:{Cookie:admin}})).json();
       assert.ok(!occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='16:30'&&slot.available));
+      assert.ok(!occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:00'&&slot.available));
+      assert.ok(occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:15'&&slot.available));
+      assert.equal((await post('/api/admin/booking/create',{date:extendedDay,time:'16:30',serviceId:'introductory-treatment',name:'QA Collision',phone:'+37120000006'},admin)).status,409);
       assert.equal((await post('/api/admin/booking',{id:extendedId,status:'cancelled'},admin)).status,200);
-      assert.equal((await post('/api/admin/close-day',{date:extendedDay},admin)).status,200);
+      const blockedState=await(await fetch(`${origin}/api/admin`,{headers:{Cookie:admin}})).json();
+      const manualBlock=blockedState.blocks.find((block:{note:string})=>block.note==='QA manual override');
+      assert.equal((await post('/api/admin/unblock',{id:manualBlock.id},admin)).status,200);
       assert.equal((await post('/api/admin/open-day',{date:'2026-12-05',start:'09:00',end:'12:00'})).status,401);
       assert.equal((await post('/api/admin/open-day',{date:'2026-12-05',start:'09:00',end:'12:00'},admin)).status,200);
       const saturday=await(await fetch(`${origin}/api/availability?date=2026-12-05&service=youth-facial`)).json();

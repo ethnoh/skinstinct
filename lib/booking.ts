@@ -33,16 +33,16 @@ export function getSlots(date: string, serviceId: string, options: { admin?: boo
     (s) => s.id === serviceId && s.active && (admin || s.bookable !== false),
   );
   if (!service) throw new HttpError(404, "SERVICE_NOT_FOUND");
-  if ((!admin && !settings.bookingEnabled) || !validHorizon(date) || date < BOOKING_START || isPublicHoliday(date) || service.duration < 15) return [];
+  if ((!admin && (!settings.bookingEnabled || isPublicHoliday(date))) || !validHorizon(date) || date < BOOKING_START || service.duration < 15) return [];
   const opening=db().prepare('SELECT start_min,end_min FROM opening_days WHERE date=?').get(date) as {start_min:number;end_min:number}|undefined;
-  const day = opening ? {enabled:true,start:minuteTime(opening.start_min),end:minuteTime(opening.end_min)} : settings.schedule[new Date(`${date}T12:00:00Z`).getUTCDay()];
+  const day = admin ? {enabled:true,start:'00:00',end:'24:00'} : opening ? {enabled:true,start:minuteTime(opening.start_min),end:minuteTime(opening.end_min)} : settings.schedule[new Date(`${date}T12:00:00Z`).getUTCDay()];
   if (!day?.enabled) return [];
   const bookings = db()
     .prepare(
       "SELECT start_min,end_min FROM bookings WHERE date=? AND status IN ('pending','confirmed','completed')",
     )
     .all(date) as Pick<Booking, "start_min" | "end_min">[];
-  const blocks = db()
+  const blocks = admin ? [] : db()
     .prepare("SELECT start_min,end_min FROM blocks WHERE date=?")
     .all(date) as Block[];
   const slots: { time: string; available: boolean }[] = [];
