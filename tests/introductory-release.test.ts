@@ -18,6 +18,7 @@ test('introductory release adds one choice to an existing catalogue and preserve
  insert.run('settings',JSON.stringify({...initialSettings,bookingEnabled:false}));
  insert.run('price-release-2026-11-23','true');
  insert.run('injection-catalogue-release-2026-12-15','true');
+ insert.run('injection-copy-and-clients-release-2026-12-15','true');
  connection.close();
  const {db,getServices,getSettings,setContent}=await import('../lib/db');
  try {

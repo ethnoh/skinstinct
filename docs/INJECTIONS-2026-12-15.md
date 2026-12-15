@@ -15,3 +15,11 @@ No guaranteed outcome, exact treatment course or unsupported duration of effect 
 The three product illustrations were generated with the built-in image generation tool using the manufacturers' packaging as references. Shared prompt: professional landscape 3:2 product photograph, complete real packaging with faithful branding, warm ivory surface and pale beige/dusty pink backdrop, realistic soft daylight, generous crop margins, no people, needles, prices or added claims. OXELLE shows the carton and one vial; the other two show one carton. Do not treat generated package fine print as an instruction for use.
 
 Original PNGs and full prompts are retained in the owner's generated-images folder; optimized WebP assets are in public/images/injection-{neauvia,oxelle,plinest}-v1.webp. The one-time catalogue migration updates only these entries, adds PLINEST, and preserves later admin edits.
+
+## Follow-up copy and treatment photographs
+
+OXELLE now emphasises hyperpigmentation and uneven skin tone. The three ingredient groups are available in an expandable section on the treatment card; the price list uses the introductory paragraph. Adults-only wording has been standardised across LV/EN/RU for all three injections.
+
+Existing product pictures remain as small product previews. New main photographs use the existing procedure-longevity-glow-v4.webp treatment scene as a visual reference: the same olive towel, pink textiles and gloves. OXELLE shows a woman with subtle uneven tone and a fine syringe; PLINEST shows an adult man; NEAUVIA shows temporary small post-injection papules on the cheek. These are generated illustrations of a treatment setting, without before/after claims.
+
+Selected files: injection-oxelle-client-v2.webp, injection-plinest-client-v2.webp, injection-neauvia-client-v3.webp. All original PNG variants and the prompt set are retained in the owner's generated-images folder. The follow-up migration changes only descriptions and pictures, preserving existing prices, durations and bookings.

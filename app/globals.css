@@ -620,6 +620,12 @@ main {
   object-fit: contain;
   object-position: center;
 }
+.injection-product-preview { margin-top: 12px; }
+.injection-product-preview img { width: 144px; height: 96px; object-fit: contain; border-radius: 4px; }
+.injection-details { margin: 16px 0; color: var(--olive); }
+.injection-details summary { cursor: pointer; font-weight: 600; }
+.injection-details ul { padding-left: 22px; line-height: 1.8; }
+.injection-details li + li { margin-top: 10px; }
 .service-card:hover .injection-product-image img {
   transform: none;
 }

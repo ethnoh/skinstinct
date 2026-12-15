@@ -98,7 +98,7 @@ export function PriceList({
                   <li className="price-row" key={service.id} data-service-id={service.id}>
                     <div className="price-row-copy">
                       <h4>{service.title[lang]}</h4>
-                      <p>{service.description[lang]}</p>
+                      <p>{service.description[lang].split('\n\n')[0]}</p>
                     </div>
                     <div className="price-row-value">
                       <strong>

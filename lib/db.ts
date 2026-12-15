@@ -363,6 +363,18 @@ export function db() {
     instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
     insert.run(marker,'true');
   })();
+  instance.transaction(() => {
+    const marker='injection-copy-and-clients-release-2026-12-15';
+    if(instance!.prepare('SELECT 1 FROM content WHERE key=?').get(marker))return;
+    const row=instance!.prepare("SELECT value FROM content WHERE key='services'").get() as {value:string};
+    const services=JSON.parse(row.value) as Service[];
+    for(const service of services) {
+      const replacement=priceCatalogue.find(item=>item.id===service.id&&item.group==='injections');
+      if(replacement){service.description={...replacement.description};service.image=replacement.image;}
+    }
+    instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
+    insert.run(marker,'true');
+  })();
   cleanup(instance);
   return instance;
 }
