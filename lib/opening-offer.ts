@@ -15,9 +15,9 @@ export function cataloguePriceDate(today: string) {
   return today < BOOKING_START ? BOOKING_START : today;
 }
 export const introductoryNotice: Record<Lang, string> = {
-  lv: 'Pieraksts atvērts vizītēm no 1. decembra. Vizītēm 2026. gada 1.–31. decembrī visām pieejamajām procedūrām iepazīšanās cena ar 10 € atlaidi. No janvāra spēkā pamatcenas.',
-  en: 'Appointments open for visits from 1 December. All available treatments visited on 1–31 December 2026 have an introductory €10 discount. Standard prices apply from January.',
-  ru: 'Запись открыта на визиты с 1 декабря. На все доступные процедуры 1–31 декабря 2026 года действует ознакомительная скидка 10 €. С января действуют обычные цены.',
+  lv: '10 € iepazīšanās atlaide visu decembri. Visām pieejamajām procedūrām vizītēs 2026. gada 1.–31. decembrī. No janvāra spēkā pamatcenas.',
+  en: '€10 introductory discount throughout December. For all available treatments on visits from 1–31 December 2026. Standard prices apply from January.',
+  ru: 'Скидка 10 € на знакомство весь декабрь. На все доступные процедуры при посещении 1–31 декабря 2026 года. С января действуют базовые цены.',
 };
 export const diagnosticNotice: Record<Lang, string> = {
   lv: 'Pirmreizējā vizītē iekļauta ādas stāvokļa izvērtēšana, izņemot ķermeņa masāžas. Turpmāk diagnostiku pievienojam pēc vajadzības — katrā vai katrā otrajā procedūrā. Atsevišķs pieraksts aparātdiagnostikai vēl nav atvērts; aparāts vēl nav pieejams.',
