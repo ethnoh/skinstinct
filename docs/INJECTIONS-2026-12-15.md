@@ -29,3 +29,9 @@ Selected files: injection-oxelle-client-v2.webp, injection-plinest-client-v2.web
 The owner's supplied close-up and carton/syringe photographs informed a new pair: injection-neauvia-client-v4.webp and injection-neauvia-product-v4.webp. The treatment close-up uses pink gloves, natural skin and small papules. The product photograph shows the white NEAUVIA Organic Hydro Deluxe carton and the red-plunger syringe in its blister tray.
 
 Biorevitalisation now has a full-width card with two equal 3:2 frames side by side on desktop and stacked at the same size on phones. It appears before the two remaining injection cards; their pictures remain available for the owner's future reference updates. A scoped migration changes only the biorevitalisation image. Prices, appointment times and stored quotes are retained. Original PNGs and exact prompts are saved in the owner's generated-images folder.
+
+## OXELLE pigmentation pair
+
+The next owner reference was used for a close-up with clearly visible brown pigmentation, pink gloves and a short fine needle. The other supplied Jalor advertisement depicts a different product; it informed only the generic syringe silhouette. The OXELLE product photograph uses the actual gold carton and vials, matching the NEAUVIA ivory/blush background and olive leaf detail. Selected files are injection-oxelle-client-v5.webp and injection-oxelle-product-v5.webp.
+
+All three core injection cards now share the equal-sized treatment/product pair layout. Existing PLINEST pictures are enlarged in that layout. A scoped one-time migration updates only the OXELLE treatment image, retaining descriptions, prices, appointment durations and booked quotes. Original PNGs and complete prompts are retained in the owner's generated-images folder.
