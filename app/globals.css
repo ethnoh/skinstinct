@@ -620,16 +620,13 @@ main {
   object-fit: contain;
   object-position: center;
 }
-.injection-product-preview { margin-top: 12px; }
-.services-section .injection-treatments .injection-services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.injection-paired-card { grid-column: 1 / -1; }
-.injection-image-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.injection-image-pair .service-image { height: auto; aspect-ratio: 3 / 2; }
-@media (max-width: 760px) {
-  .services-section .injection-treatments .injection-services-grid, .injection-image-pair { grid-template-columns: minmax(0, 1fr); }
-  .injection-image-pair { gap: 16px; }
+.injection-image-pair { display: flex; flex-direction: column; }
+.injection-image-pair .injection-product-preview {
+  width: 50%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  margin: 16px auto 0;
 }
-.injection-product-preview img { width: 144px; height: 96px; object-fit: contain; border-radius: 4px; }
 .injection-details { margin: 16px 0; color: var(--olive); }
 .injection-details summary { cursor: pointer; font-weight: 600; }
 .injection-details ul { padding-left: 22px; line-height: 1.8; }

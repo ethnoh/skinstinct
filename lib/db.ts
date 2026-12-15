@@ -419,6 +419,17 @@ export function db() {
     instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
     insert.run(marker,'true');
   })();
+  instance.transaction(() => {
+    const marker='biorevitalisation-sterile-syringe-copy-release-2026-12-15';
+    if(instance!.prepare('SELECT 1 FROM content WHERE key=?').get(marker))return;
+    const row=instance!.prepare("SELECT value FROM content WHERE key='services'").get() as {value:string};
+    const services=JSON.parse(row.value) as Service[];
+    const service=services.find(item=>item.id==='biorevitalisation');
+    const replacement=priceCatalogue.find(item=>item.id==='biorevitalisation');
+    if(service&&replacement)service.description={...replacement.description};
+    instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
+    insert.run(marker,'true');
+  })();
   cleanup(instance);
   return instance;
 }

@@ -30,7 +30,8 @@ test('injection copy release refreshes descriptions and client images without re
   assert.equal(updated.find(service=>service.id==='youth-facial')?.image,'/api/media/owner.webp');
   assert.ok(db().prepare('SELECT 1 FROM content WHERE key=?').get('injection-copy-and-clients-release-2026-12-15'));
   assert.ok(db().prepare('SELECT 1 FROM content WHERE key=?').get('plinest-mechanism-description-release-2026-12-15'));
-  const ownerEdit=updated.map(service=>service.id==='plinest-polynucleotides'?{...service,description:{lv:'Owner edit',en:'Owner edit',ru:'Owner edit'}}:service);
+  assert.ok(db().prepare('SELECT 1 FROM content WHERE key=?').get('biorevitalisation-sterile-syringe-copy-release-2026-12-15'));
+  const ownerEdit=updated.map(service=>['plinest-polynucleotides','biorevitalisation'].includes(service.id)?{...service,description:{lv:'Owner edit',en:'Owner edit',ru:'Owner edit'}}:service);
   setContent('services',ownerEdit);assert.deepEqual(getServices(),ownerEdit);
  }finally{db().close()}
 });
