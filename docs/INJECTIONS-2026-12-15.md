@@ -35,3 +35,9 @@ Biorevitalisation now has a full-width card with two equal 3:2 frames side by si
 The next owner reference was used for a close-up with clearly visible brown pigmentation, pink gloves and a short fine needle. The other supplied Jalor advertisement depicts a different product; it informed only the generic syringe silhouette. The OXELLE product photograph uses the actual gold carton and vials, matching the NEAUVIA ivory/blush background and olive leaf detail. Selected files are injection-oxelle-client-v5.webp and injection-oxelle-product-v5.webp.
 
 All three core injection cards now share the equal-sized treatment/product pair layout. Existing PLINEST pictures are enlarged in that layout. A scoped one-time migration updates only the OXELLE treatment image, retaining descriptions, prices, appointment durations and booked quotes. Original PNGs and complete prompts are retained in the owner's generated-images folder.
+
+## PLINEST reference syringe pair
+
+The owner's supplied PLINEST syringe photograph informs both the adult male treatment close-up and the product photograph. The client image shows a short fine needle, pink gloves, olive towel and a transparent PLINEST-style syringe with black print. The product image shows the actual white/apricot PLINEST carton with the syringe on a kidney tray and a cotton pad, against the coordinated warm ivory/blush background. Selected files: injection-plinest-client-v6.webp and injection-plinest-product-v6.webp.
+
+The one-time release changes only the PLINEST treatment image, with translated alt text for the carton-and-syringe photograph. All previous picture variants, original PNGs and exact prompts are retained in the owner's generated-images folder. The existing price, appointment duration, descriptions and booked quotes are preserved.

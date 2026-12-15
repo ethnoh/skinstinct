@@ -397,6 +397,17 @@ export function db() {
     instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
     insert.run(marker,'true');
   })();
+  instance.transaction(() => {
+    const marker='plinest-reference-syringe-image-release-2026-12-15';
+    if(instance!.prepare('SELECT 1 FROM content WHERE key=?').get(marker))return;
+    const row=instance!.prepare("SELECT value FROM content WHERE key='services'").get() as {value:string};
+    const services=JSON.parse(row.value) as Service[];
+    const service=services.find(item=>item.id==='plinest-polynucleotides');
+    const replacement=priceCatalogue.find(item=>item.id==='plinest-polynucleotides');
+    if(service&&replacement)service.image=replacement.image;
+    instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
+    insert.run(marker,'true');
+  })();
   cleanup(instance);
   return instance;
 }

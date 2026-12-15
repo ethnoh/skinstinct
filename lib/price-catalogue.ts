@@ -150,7 +150,7 @@ export const priceCatalogue: Service[] = [
     "injections",
     60,
     240,
-    "/images/injection-plinest-client-v2.webp",
+    "/images/injection-plinest-client-v6.webp",
   ),
   service(
     "facial-modelling-massage",

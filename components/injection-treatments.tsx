@@ -6,11 +6,11 @@ import {TreatmentPrice} from './treatment-price';
 import {cataloguePriceDate} from '@/lib/opening-offer';
 import {serviceDuration} from '@/lib/service-display';
 
-const productImages:Record<string,string>={mesotherapy:'/images/injection-oxelle-product-v5.webp',biorevitalisation:'/images/injection-neauvia-product-v4.webp','plinest-polynucleotides':'/images/injection-plinest-v1.webp'};
+const productImages:Record<string,string>={mesotherapy:'/images/injection-oxelle-product-v5.webp',biorevitalisation:'/images/injection-neauvia-product-v4.webp','plinest-polynucleotides':'/images/injection-plinest-product-v6.webp'};
 const productDescriptions:Record<string,Record<Lang,string>>={
  mesotherapy:{lv:'OXELLE kastīte un flakoni',en:'OXELLE carton and vials',ru:'Упаковка и флаконы OXELLE'},
  biorevitalisation:{lv:'NEAUVIA Hydro Deluxe kastīte un šļirce',en:'NEAUVIA Hydro Deluxe carton and syringe',ru:'Упаковка и шприц NEAUVIA Hydro Deluxe'},
- 'plinest-polynucleotides':{lv:'PLINEST kastīte',en:'PLINEST carton',ru:'Упаковка PLINEST'},
+ 'plinest-polynucleotides':{lv:'PLINEST kastīte un šļirce',en:'PLINEST carton and syringe',ru:'Упаковка и шприц PLINEST'},
 };
 function TreatmentDescription({description}:{description:string}) {
  return <>{description.split('\n\n').map((block,index)=>{
