@@ -137,7 +137,7 @@ export const priceCatalogue: Service[] = [
     "injections",
     confirmedDurations.biorevitalisation,
     190,
-    "/images/injection-neauvia-client-v3.webp",
+    "/images/injection-neauvia-client-v4.webp",
   ),
   service(
     "plinest-polynucleotides",

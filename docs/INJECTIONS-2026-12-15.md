@@ -23,3 +23,9 @@ OXELLE now emphasises hyperpigmentation and uneven skin tone. The three ingredie
 Existing product pictures remain as small product previews. New main photographs use the existing procedure-longevity-glow-v4.webp treatment scene as a visual reference: the same olive towel, pink textiles and gloves. OXELLE shows a woman with subtle uneven tone and a fine syringe; PLINEST shows an adult man; NEAUVIA shows temporary small post-injection papules on the cheek. These are generated illustrations of a treatment setting, without before/after claims.
 
 Selected files: injection-oxelle-client-v2.webp, injection-plinest-client-v2.webp, injection-neauvia-client-v3.webp. All original PNG variants and the prompt set are retained in the owner's generated-images folder. The follow-up migration changes only descriptions and pictures, preserving existing prices, durations and bookings.
+
+## NEAUVIA equal-sized picture pair
+
+The owner's supplied close-up and carton/syringe photographs informed a new pair: injection-neauvia-client-v4.webp and injection-neauvia-product-v4.webp. The treatment close-up uses pink gloves, natural skin and small papules. The product photograph shows the white NEAUVIA Organic Hydro Deluxe carton and the red-plunger syringe in its blister tray.
+
+Biorevitalisation now has a full-width card with two equal 3:2 frames side by side on desktop and stacked at the same size on phones. It appears before the two remaining injection cards; their pictures remain available for the owner's future reference updates. A scoped migration changes only the biorevitalisation image. Prices, appointment times and stored quotes are retained. Original PNGs and exact prompts are saved in the owner's generated-images folder.
