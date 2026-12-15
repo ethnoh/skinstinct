@@ -350,6 +350,19 @@ export function db() {
     }
     insert.run(marker,'true');
   })();
+  instance.transaction(() => {
+    const marker='injection-catalogue-release-2026-12-15';
+    if(instance!.prepare('SELECT 1 FROM content WHERE key=?').get(marker))return;
+    const row=instance!.prepare("SELECT value FROM content WHERE key='services'").get() as {value:string};
+    const services=JSON.parse(row.value) as Service[];
+    for(const replacement of priceCatalogue.filter(service=>service.group==='injections')) {
+      const index=services.findIndex(service=>service.id===replacement.id);
+      const updated={...(index>=0?services[index]:{}),...replacement,priceMax:null,bookable:true};
+      if(index>=0)services[index]=updated;else services.push(updated);
+    }
+    instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
+    insert.run(marker,'true');
+  })();
   cleanup(instance);
   return instance;
 }

@@ -30,8 +30,8 @@ test("price ranges stay ranges, zero stays free, and cents are not rounded away"
 });
 
 test("all published treatments have valid prices and confirmed schedulable durations", () => {
-  assert.equal(priceCatalogue.length, 11);
-  assert.equal(new Set(priceCatalogue.map((s) => s.id)).size, 11);
+  assert.equal(priceCatalogue.length, 12);
+  assert.equal(new Set(priceCatalogue.map((s) => s.id)).size, 12);
   for (const service of priceCatalogue) {
     assert.ok(
       serviceSchema.safeParse(service).success,
@@ -39,6 +39,10 @@ test("all published treatments have valid prices and confirmed schedulable durat
     );
     assert.notEqual(service.price, null);
   }
+  const injections=priceCatalogue.filter(service=>service.group==='injections');
+  assert.deepEqual(injections.map(service=>[service.id,service.price,service.duration]),[['mesotherapy',140,60],['biorevitalisation',190,60],['plinest-polynucleotides',240,60]]);
+  assert.deepEqual(injections.map(service=>priceForDate(service,'2026-12-20').price),[130,180,230]);
+  assert.deepEqual(injections.map(service=>priceForDate(service,'2027-01-02').price),[140,190,240]);
 });
 
 test("price release retires old entries without deleting them, preserves uploads, and runs only once", async () => {
@@ -60,6 +64,8 @@ test("price release retires old entries without deleting them, preserves uploads
       JSON.stringify([
         original,
         { ...priceCatalogue[4], duration: 60, price: 999, image: "/api/media/owner.webp" },
+        {...priceCatalogue.find(service=>service.id==='mesotherapy')!,price:120,priceMax:240,image:'/images/journal-details.webp'},
+        {...priceCatalogue.find(service=>service.id==='biorevitalisation')!,price:120,priceMax:240,image:'/images/journal-details.webp'},
       ]),
     );
   connection
@@ -78,7 +84,10 @@ test("price release retires old entries without deleting them, preserves uploads
   const { db, getServices, getSettings, setContent } = await import("../lib/db");
   try {
     const services = getServices();
-    assert.equal(services.filter((s) => s.active).length, 12);
+    assert.equal(services.filter((s) => s.active).length, 13);
+    assert.equal(services.filter(service=>service.group==='injections').length,3);
+    assert.deepEqual(services.filter(service=>service.group==='injections').map(service=>[service.price,service.priceMax]),[[140,null],[190,null],[240,null]]);
+    assert.ok(db().prepare('SELECT 1 FROM content WHERE key=?').get('injection-catalogue-release-2026-12-15'));
     assert.equal(services.find((s) => s.id === "consultation")?.active, false);
     assert.equal(services.find((s) => s.id === "consultation")?.title.lv, original.title.lv);
     assert.equal(services.find((s) => s.id === "diagnostics")?.price, 30);

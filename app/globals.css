@@ -616,6 +616,13 @@ main {
   object-fit: cover;
   transition: transform 0.7s;
 }
+.injection-product-image img {
+  object-fit: contain;
+  object-position: center;
+}
+.service-card:hover .injection-product-image img {
+  transform: none;
+}
 .service-card:hover .service-image img {
   transform: scale(1.045);
 }

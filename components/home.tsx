@@ -1,4 +1,5 @@
 "use client";
+import {InjectionTreatments} from './injection-treatments';
 
 import { useState } from "react";
 import Image from "next/image";
@@ -242,6 +243,7 @@ export function Home({
               </article>
             ))}
         </div>
+        <InjectionTreatments services={services} lang={lang} today={initialToday}/>
         <div className="home-price-heading">
           <h3>
             {

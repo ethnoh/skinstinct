@@ -8,7 +8,8 @@ import path from "node:path";
 import net from "node:net";
 import { once } from "node:events";
 import { get as httpGet } from "node:http";
-import { startDate } from "../lib/booking";
+import { startDate, today } from "../lib/booking";
+import {latvianHolidayDates} from '../lib/holidays';
 import Database from "better-sqlite3";
 import {emptyClientCard,emptyClinicalVisit} from '../lib/clinical-schema';
 
@@ -315,7 +316,9 @@ test("Booking lifecycle, isolation, content management and restart persistence",
       assert.equal(login.status, 200);
       admin = cookieOf(login, "sk_admin");
       assert.ok(admin);
-      const extendedDay='2026-12-16';
+      const extendedDate=new Date(today()+'T12:00:00Z');
+      do{extendedDate.setUTCDate(extendedDate.getUTCDate()+1)}while(extendedDate.getUTCDay()!==3);
+      const extendedDay=extendedDate.toISOString().slice(0,10);
       const extendedUrl=`${origin}/api/admin/availability?date=${extendedDay}&service=introductory-treatment`;
       assert.equal((await fetch(extendedUrl)).status,401);
       const originalSlots=await(await fetch(extendedUrl,{headers:{Cookie:admin}})).json();
@@ -338,12 +341,15 @@ test("Booking lifecycle, isolation, content management and restart persistence",
       const blockedState=await(await fetch(`${origin}/api/admin`,{headers:{Cookie:admin}})).json();
       const manualBlock=blockedState.blocks.find((block:{note:string})=>block.note==='QA manual override');
       assert.equal((await post('/api/admin/unblock',{id:manualBlock.id},admin)).status,200);
-      assert.equal((await post('/api/admin/open-day',{date:'2026-12-05',start:'09:00',end:'12:00'})).status,401);
-      assert.equal((await post('/api/admin/open-day',{date:'2026-12-05',start:'09:00',end:'12:00'},admin)).status,200);
-      const saturday=await(await fetch(`${origin}/api/availability?date=2026-12-05&service=youth-facial`)).json();
+      const saturdayDate=new Date(today()+'T12:00:00Z');
+      do{saturdayDate.setUTCDate(saturdayDate.getUTCDate()+1)}while(saturdayDate.getUTCDay()!==6||latvianHolidayDates(saturdayDate.getUTCFullYear()).has(saturdayDate.toISOString().slice(0,10)));
+      const saturdayDay=saturdayDate.toISOString().slice(0,10);
+      assert.equal((await post('/api/admin/open-day',{date:saturdayDay,start:'09:00',end:'12:00'})).status,401);
+      assert.equal((await post('/api/admin/open-day',{date:saturdayDay,start:'09:00',end:'12:00'},admin)).status,200);
+      const saturday=await(await fetch(`${origin}/api/availability?date=${saturdayDay}&service=youth-facial`)).json();
       assert.equal(saturday.slots.at(-1).time,'11:00');
       assert.equal((await post('/api/admin/open-day',{date:'2026-12-25',start:'09:00',end:'12:00'},admin)).status,400);
-      assert.equal((await post('/api/admin/close-day',{date:'2026-12-05'},admin)).status,200);
+      assert.equal((await post('/api/admin/close-day',{date:saturdayDay},admin)).status,200);
       const state = await (
         await fetch(`${origin}/api/admin`, { headers: { Cookie: admin } })
       ).json();
