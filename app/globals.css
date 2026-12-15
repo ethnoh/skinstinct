@@ -1017,6 +1017,15 @@ main {
   gap: 10px;
   margin-top: 25px;
 }
+.booking-injection-options:not([hidden]) {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0 16px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.service-option > .injection-group-chevron { flex-shrink: 0; transform: rotate(90deg); }
+.service-option > .injection-group-chevron.open { transform: rotate(90deg); }
 .service-option {
   display: flex;
   align-items: center;

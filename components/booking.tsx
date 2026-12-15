@@ -42,11 +42,21 @@ export function BookingWidget({
   const active = services.filter((s) => s.active && s.bookable !== false);
   const firstDate = initialToday < BOOKING_START ? BOOKING_START : initialToday;
   const [serviceId, setService] = useState(active[0]?.id || "");
+  const [injectionsOpen, setInjectionsOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [started, setStarted] = useState(false);
   const [month, setMonth] = useState(firstDate.slice(0, 7));
   const [date, setDate] = useState("");
   const priceDate = date || `${month}-01`;
+  const injections = active.filter((s) => s.group === 'injections');
+  const beforeInjections = active.filter((s) => s.group !== 'injections' && s.group !== 'massage');
+  const massages = active.filter((s) => s.group === 'massage');
+  const injectionPrices = injections.flatMap((s) => s.price === null ? [] : [s.price, s.priceMax ?? s.price]);
+  const injectionRange = injections.length ? {
+    ...injections[0],
+    price: injections.some((s) => s.price === null) ? null : Math.min(...injectionPrices),
+    priceMax: injections.some((s) => s.price === null) ? null : Math.max(...injectionPrices),
+  } : null;
   const [time, setTime] = useState("");
   const [days, setDays] = useState<Record<string, number>>({});
   const [slots, setSlots] = useState<Slots>([]);
@@ -118,6 +128,7 @@ export function BookingWidget({
       if (active.some((s) => s.id === id)) {
         setStarted(true);
         setService(id);
+        setInjectionsOpen(active.some((s) => s.id === id && s.group === 'injections'));
         setStep(2);
         setDate("");
         setTime("");
@@ -194,6 +205,32 @@ export function BookingWidget({
     setDate("");
     setTime("");
     setError("");
+  }
+  function renderServiceOption(s: Service) {
+    return <button
+      type="button"
+      className={`service-option ${s.id === serviceId ? "selected" : ""}`}
+      key={s.id}
+      data-service-id={s.id}
+      onClick={() => {
+        setStarted(true);
+        setService(s.id);
+        setDate("");
+        setTime("");
+        setStep(2);
+      }}
+    >
+      <span className="radio-mark">{s.id === serviceId && <span />}</span>
+      <span className="service-option-copy">
+        <strong>{s.title[lang]}</strong>
+        <small>{serviceDuration(s, lang)}</small>
+        {s.id === 'introductory-treatment' && <small>{s.description[lang]}</small>}
+      </span>
+      <strong className="service-option-price">
+        <TreatmentPrice service={s} lang={lang} date={priceDate} />
+        {isPriceRange(s) && "*"}
+      </strong>
+    </button>;
   }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -350,31 +387,29 @@ export function BookingWidget({
               </p>
             </div>
             <div className="service-options">
-              {active.map((s) => (
+              {beforeInjections.map(renderServiceOption)}
+              {injectionRange && <div className="booking-injections">
                 <button
-                  className={`service-option ${s.id === serviceId ? "selected" : ""}`}
-                  key={s.id}
-                  data-service-id={s.id}
-                  onClick={() => {
-                    setStarted(true);
-                    setService(s.id);
-                    setDate("");
-                    setTime("");
-                    setStep(2);
-                  }}
+                  type="button"
+                  className={`service-option ${service?.group === 'injections' ? 'selected' : ''}`}
+                  data-service-group="injections"
+                  aria-expanded={injectionsOpen}
+                  aria-controls="booking-injection-options"
+                  onClick={() => {setStarted(true);setInjectionsOpen(!injectionsOpen)}}
                 >
-                  <span className="radio-mark">{s.id === serviceId && <span />}</span>
+                  <span className="radio-mark">{service?.group === 'injections' && <span />}</span>
                   <span className="service-option-copy">
-                    <strong>{s.title[lang]}</strong>
-                    <small>{serviceDuration(s, lang)}</small>
-                    {s.id === 'introductory-treatment' && <small>{s.description[lang]}</small>}
+                    <strong>{{lv:'Injekciju procedūras',en:'Injectable treatments',ru:'Инъекционные процедуры'}[lang]}</strong>
+                    <small>{{lv:'Izvēlies preparātu',en:'Choose a product',ru:'Выбери препарат'}[lang]}</small>
                   </span>
-                  <strong className="service-option-price">
-                    <TreatmentPrice service={s} lang={lang} date={priceDate} />
-                    {isPriceRange(s) && "*"}
-                  </strong>
+                  <strong className="service-option-price"><TreatmentPrice service={injectionRange} lang={lang} date={priceDate}/></strong>
+                  {injectionsOpen ? <ChevronLeft size={18} className="injection-group-chevron open"/> : <ChevronRight size={18} className="injection-group-chevron"/>}
                 </button>
-              ))}
+                <div id="booking-injection-options" className="booking-injection-options" hidden={!injectionsOpen}>
+                  {injections.map(renderServiceOption)}
+                </div>
+              </div>}
+              {massages.map(renderServiceOption)}
             </div>
             <p className="booking-notice">
               <ShieldCheck size={18} />
