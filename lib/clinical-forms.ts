@@ -1,4 +1,5 @@
 import { healthQuestions, type ClientCard, type ClinicalVisit } from "./clinical-schema";
+import { renderInjectionPassport } from './injection-passport';
 const esc = (value: unknown) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -13,7 +14,7 @@ const head = (title: string, number: string) =>
 const foot =
   "<footer>SKINSTINCT · Pļaviņu iela 51, Jēkabpils · +371 26054744 · Valērija Razujeva, ārstniecības personas Nr. 65120058811</footer>";
 export const clinicalFormStyles = `@page{size:A4;margin:14mm 15mm}*{box-sizing:border-box}body{margin:0;background:white;color:#222;font:9pt Arial,sans-serif;line-height:1.28}.sheet{break-before:page;page-break-before:always}.sheet:first-child{break-before:auto;page-break-before:auto}header{display:flex;justify-content:space-between;border-bottom:1.5pt solid #727d61;padding:0 0 4mm;margin-bottom:4mm;color:#414e34}header b{font:22pt Georgia,serif;letter-spacing:3px}header small{display:block;font:italic 11pt Georgia,serif;margin-top:2mm}header span{font-size:8pt;text-align:right}h1{font:20pt Georgia,serif;margin:0 0 4mm;color:#414e34}h2{font-size:11pt;margin:3mm 0 2mm;color:#414e34}p{margin:2mm 0}ul,ol{padding-left:5mm;margin:2mm 0}li{margin-bottom:1.5mm}.line{display:flex;gap:3mm;align-items:baseline;min-height:7mm;font-size:9pt}.line b{font-weight:500;flex-shrink:0}.line span{flex:1;min-width:20mm;border-bottom:.5pt solid #777;min-height:5mm;white-space:pre-wrap}.line.tall span{min-height:12mm}.grid{display:grid;grid-template-columns:1fr 1fr;gap:2mm 6mm}.box{border:.5pt solid #afb5a5;padding:3mm;margin:3mm 0}.muted{font-size:8.5pt;color:#555}.signatures{display:grid;grid-template-columns:1fr 1fr;gap:2mm 8mm;margin-top:4mm;break-inside:avoid;page-break-inside:avoid}table{width:100%;border-collapse:collapse;font-size:8pt;margin:3mm 0}th,td{border:.5pt solid #b5baaf;padding:1.2mm;text-align:left;vertical-align:top}tr{break-inside:avoid;page-break-inside:avoid}.signatures .line{display:block}.signatures .line b{display:block;font-size:8pt}.signatures .line span{display:block;min-height:5mm}.health{line-height:1.15}.health td:first-child{width:37%}.health td:nth-child(2){width:28%;font-size:8pt}.health td:last-child{width:35%;min-height:10mm}footer{margin-top:2mm;padding-top:2mm;border-top:.5pt solid #bbb;font-size:7pt;color:#555}.check{font-family:Arial,sans-serif}.warning{border-left:2pt solid #7c5f46;padding-left:3mm}h2,h1{break-after:avoid;page-break-after:avoid}a{color:inherit}.blank{min-height:12mm;border-bottom:.5pt solid #aaa}.summary{font-size:9pt}`;
-export type ClinicalFormSection = 'all'|'base'|'agreement'|'anamnesis'|'risks'|'skin'|'visit'|'visit-plan'|'aftercare';
+export type ClinicalFormSection = 'all'|'base'|'agreement'|'anamnesis'|'risks'|'skin'|'visit'|'visit-plan'|'aftercare'|'injection-passport';
 export function renderClinicalForms(
   options: {
     client?: ClientCard;
@@ -24,6 +25,7 @@ export function renderClinicalForms(
   const c = options.client,
     v = options.visit,
     section = options.section || "all";
+  if(section==='injection-passport')return renderInjectionPassport({client:c});
   const identity = () =>
     `<div class="grid">${line("Klients / pacients", c?.name)}${line("Dzimšanas datums", c?.birthDate)}${line("Tālrunis", c?.phone)}${line("E-pasts", c?.email)}</div>`;
   const visitIdentity = () =>
@@ -69,7 +71,7 @@ export function renderClinicalForms(
  <h2>Papildu norādījumi</h2><div class="blank"></div><div class="blank"></div><div class="blank"></div>
  <h2>Kad sazināties nekavējoties</h2><p>Pie jebkuriem netipiskiem vai pieaugošiem simptomiem sazinieties ar speciālistu vai konsultējieties ar ārstējošo ārstu.</p>
  ${foot}</section>`);
-  const sections:Record<ClinicalFormSection,number[]>={all:[0,1,3,0],base:[0,1,3,0],agreement:[0,0],anamnesis:[1],risks:[3],skin:[2],visit:[4], 'visit-plan':[4],aftercare:[5]};
+  const sections:Record<Exclude<ClinicalFormSection,'injection-passport'>,number[]>={all:[0,1,3,0],base:[0,1,3,0],agreement:[0,0],anamnesis:[1],risks:[3],skin:[2],visit:[4], 'visit-plan':[4],aftercare:[5]};
   const indexes=sections[section];
   const selectedSheets=indexes.map((index,position)=>
     index===0&&position>0

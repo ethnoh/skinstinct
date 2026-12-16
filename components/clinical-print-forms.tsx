@@ -28,7 +28,7 @@ export function ClinicalPrintForms({
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "SKINSTINCT-klienta-dokumenti.html";
+      link.download = section === 'injection-passport' ? 'SKINSTINCT-Injekciju-pase.html' : "SKINSTINCT-klienta-dokumenti.html";
       document.body.append(link);
       link.click();
       link.remove();
@@ -40,7 +40,7 @@ export function ClinicalPrintForms({
     const frame = document.createElement("iframe");
     frame.dataset.skinstinctClinicalPrint = 'true';
     frame.title = "SKINSTINCT dokumentu druka";
-    frame.style.cssText = "position:fixed;left:-10000px;top:0;width:800px;height:1000px;border:0";
+    frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${section==='injection-passport'?'1123px':'800px'};height:1000px;border:0`;
     frame.srcdoc = renderClinicalForms({
       client: fill ? client?.data : undefined,
       visit: fill ? visits.find((v) => v.id === visit)?.data : undefined,
@@ -50,7 +50,7 @@ export function ClinicalPrintForms({
       try {
         await frame.contentDocument?.fonts.ready;
         if (frame.contentDocument) {
-          frame.contentDocument.title = "SKINSTINCT klienta dokumenti";
+          frame.contentDocument.title = section === 'injection-passport' ? 'SKINSTINCT Injekciju pase' : "SKINSTINCT klienta dokumenti";
         }
         frame.contentWindow?.addEventListener(
           "afterprint",
@@ -84,10 +84,12 @@ export function ClinicalPrintForms({
           <option value="anamnesis">Pirmreizējā veselības anamnēze</option>
           <option value="risks">Vienošanās pielikums: metodes un riski</option>
           <option value="aftercare">Pēckopšanas kartiņa klientam</option>
+          <option value="injection-passport">Injekciju pase (A4 pārlokāma grāmatiņa)</option>
           <option value="skin">Ādas un mājas kopšanas karte (pēc vajadzības)</option>
           <option value="visit-plan">Vizītes plāns un piekrišana (pēc vajadzības)</option>
         </select>
       </label>
+      {section==='injection-passport'&&<p className="clinical-help">4 A5 lappuses no vienas A4 lapas. Drukā A4 horizontāli, abpusēji, apgriežot pa īso malu, mērogā 100%, bez pārlūka galvenēm un kājenēm. Lapu secība jau sagatavota grāmatiņai, tāpēc printerī papildu grāmatiņas režīmu neieslēdz. Pārloki lapu pa vidu.</p>}
       <label className="clinical-check">
         <input
           type="checkbox"
@@ -97,7 +99,7 @@ export function ClinicalPrintForms({
         />
         Aizpildīt ar šī klienta saglabātajiem datiem
       </label>
-      {fill && (
+      {fill && section!=='injection-passport' && (
         <label>
           Procedūra (ja jau izveidots ieraksts)
           <select value={visit} onChange={(e) => setVisit(e.target.value)}>
