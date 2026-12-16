@@ -31,6 +31,19 @@ export function enqueueBookingNotifications(booking:Booking,now=Date.now()) {
  // A late booking receives its confirmation, without a duplicate immediate reminder.
  if(starts-86400_000>now)insert.run(randomUUID(),booking.id,'reminder',starts-86400_000,now);
 }
+export function rescheduleBookingNotifications(booking:Booking,now=Date.now()) {
+ const connection=db();
+ const due=startDate(booking.date,booking.start_min).getTime()-86400_000;
+ if(!booking.whatsapp_opt_in||booking.status!=='confirmed'||due<=now) {
+  connection.prepare("UPDATE booking_notifications SET status='cancelled',updated_at=? WHERE booking_id=? AND kind='reminder' AND status='queued'").run(now,booking.id);
+  return;
+ }
+ // Move unsent reminders only. Accepted or ambiguous deliveries must never be blindly repeated.
+ connection.prepare(`INSERT INTO booking_notifications(id,booking_id,kind,due_at,updated_at) VALUES (?,?,'reminder',?,?)
+  ON CONFLICT(booking_id,kind) DO UPDATE SET due_at=excluded.due_at,status='queued',updated_at=excluded.updated_at,error_code=NULL
+  WHERE booking_notifications.status='queued' OR (booking_notifications.status='cancelled' AND booking_notifications.attempts=0 AND booking_notifications.provider_id IS NULL)`)
+  .run(randomUUID(),booking.id,due,now);
+}
 export function notificationParameters(booking:Booking,kind:Kind) {
  const settings=getSettings(),lang=booking.lang;
  const starts=startDate(booking.date,booking.start_min).getTime();

@@ -50,6 +50,9 @@ export function errorMessage(error: unknown, lang: Lang) {
       "Запись не найдена. Проверь код и контактные данные.",
       "Appointment not found. Check your code and contact details.",
     ],
+    BOOKING_CHANGED: ['Pieraksts tikmēr ir mainīts. Atjauno lapu un pārbaudi aktuālo laiku.','Запись уже изменена. Обнови страницу и проверь актуальное время.','The appointment has changed. Refresh the page and check its current time.'],
+    BOOKING_NOT_EDITABLE: ['Pārcelt var tikai gaidošu vai apstiprinātu pierakstu.','Перенести можно только ожидающую или подтверждённую запись.','Only pending or confirmed appointments can be rescheduled.'],
+    NOTIFICATION_IN_PROGRESS: ['Šim pierakstam pašlaik tiek apstrādāta ziņa. Pēc brīža mēģini vēlreiz.','Для этой записи обрабатывается сообщение. Повтори попытку немного позже.','A message for this appointment is being processed. Try again shortly.'],
     CANCEL_WINDOW: [
       "Atcelšanas termiņš ir beidzies. Nosūti SMS vai piezvani uz +371 26054744.",
       "Срок отмены на сайте истёк. Отправь SMS или позвони по номеру +371 26054744.",

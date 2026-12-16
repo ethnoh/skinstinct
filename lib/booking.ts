@@ -27,35 +27,41 @@ export function validHorizon(date: string) {
   return days >= 0 && days <= 90;
 }
 export function getSlots(date: string, serviceId: string, options: { admin?: boolean } = {}) {
-  const settings = getSettings();
   const admin = options.admin === true;
   const service = getServices().find(
     (s) => s.id === serviceId && s.active && (admin || s.bookable !== false),
   );
   if (!service) throw new HttpError(404, "SERVICE_NOT_FOUND");
-  if ((!admin && (!settings.bookingEnabled || isPublicHoliday(date))) || !validHorizon(date) || date < BOOKING_START || service.duration < 15) return [];
+  return slotsForDuration(date,service.duration,admin);
+}
+export function getRescheduleSlots(date: string, booking: Pick<Booking,'id'|'start_min'|'end_min'>) {
+  return slotsForDuration(date,booking.end_min-booking.start_min,true,booking.id);
+}
+function slotsForDuration(date:string,duration:number,admin:boolean,excludeBookingId='') {
+  const settings=getSettings();
+  if ((!admin && (!settings.bookingEnabled || isPublicHoliday(date))) || !validHorizon(date) || date < BOOKING_START || duration < 15) return [];
   const opening=db().prepare('SELECT start_min,end_min FROM opening_days WHERE date=?').get(date) as {start_min:number;end_min:number}|undefined;
   const day = admin ? {enabled:true,start:'00:00',end:'24:00'} : opening ? {enabled:true,start:minuteTime(opening.start_min),end:minuteTime(opening.end_min)} : settings.schedule[new Date(`${date}T12:00:00Z`).getUTCDay()];
   if (!day?.enabled) return [];
   const bookings = db()
     .prepare(
-      "SELECT start_min,end_min FROM bookings WHERE date=? AND status IN ('pending','confirmed','completed')",
+      "SELECT start_min,end_min FROM bookings WHERE date=? AND id!=? AND status IN ('pending','confirmed','completed')",
     )
-    .all(date) as Pick<Booking, "start_min" | "end_min">[];
+    .all(date,excludeBookingId) as Pick<Booking, "start_min" | "end_min">[];
   const blocks = admin ? [] : db()
     .prepare("SELECT start_min,end_min FROM blocks WHERE date=?")
     .all(date) as Block[];
   const slots: { time: string; available: boolean }[] = [];
   const candidates = new Set<number>();
-  for (let minute = timeMinute(day.start); minute + service.duration <= timeMinute(day.end); minute += 15) candidates.add(minute);
+  for (let minute = timeMinute(day.start); minute + duration <= timeMinute(day.end); minute += 15) candidates.add(minute);
   for (const booking of bookings) {
     candidates.add(booking.end_min + settings.bufferMinutes);
-    candidates.add(booking.start_min - settings.bufferMinutes - service.duration);
+    candidates.add(booking.start_min - settings.bufferMinutes - duration);
   }
   for (const minute of [...candidates].sort((a,b) => a-b)) {
-    if (minute < timeMinute(day.start) || minute + service.duration > timeMinute(day.end)) continue;
+    if (minute < timeMinute(day.start) || minute + duration > timeMinute(day.end)) continue;
     if (startDate(date, minute).getTime() < Date.now() + (admin ? 0 : 60 * 60 * 1000)) continue;
-    const end = minute + service.duration;
+    const end = minute + duration;
     const occupied =
       bookings.some(
         (b) =>

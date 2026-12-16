@@ -13,6 +13,7 @@ import {
   bookingColumns,
   canCancel,
   getSlots,
+  getRescheduleSlots,
   minuteTime,
   publicBooking,
   startDate,
@@ -44,7 +45,7 @@ import {
 } from "@/lib/validation";
 import type { Booking, Lang } from "@/lib/types";
 import { addressCase } from "@/lib/address-case";
-import {enqueueBookingNotifications,notificationAvailability,notificationSummary,processBookingNotifications,whatsappConfig,whatsappPhone} from '@/lib/booking-notifications';
+import {enqueueBookingNotifications,rescheduleBookingNotifications,notificationAvailability,notificationSummary,processBookingNotifications,whatsappConfig,whatsappPhone} from '@/lib/booking-notifications';
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -153,6 +154,13 @@ export async function GET(request: NextRequest, context: Context) {
     if(route==='admin/availability') {
       await requireAdmin();
       const date=dateSchema.parse(query.get('date'));
+      if(query.has('booking')) {
+        const id=z.uuid().parse(query.get('booking'));
+        const booking=db().prepare(`SELECT ${bookingColumns} FROM bookings WHERE id=?`).get(id) as Booking|undefined;
+        if(!booking)throw new HttpError(404,'NOT_FOUND');
+        if(!['pending','confirmed'].includes(booking.status))throw new HttpError(400,'BOOKING_NOT_EDITABLE');
+        return ok({date,booking:id,slots:getRescheduleSlots(date,booking)});
+      }
       const service=z.string().min(1).max(80).parse(query.get('service'));
       return ok({date,service,slots:getSlots(date,service,{admin:true})});
     }
@@ -418,6 +426,26 @@ export async function POST(request: NextRequest, context: Context) {
           })
           .immediate();
         return ok({ booking: publicBooking(booking) });
+      }
+      if(route==='admin/booking/reschedule') {
+        const input=z.object({id:z.uuid(),date:dateSchema,time:timeSchema,expectedDate:dateSchema,expectedStartMin:z.number().int().min(0).max(1439)}).parse(await jsonBody(request,1000));
+        if(!validHorizon(input.date)||input.date<BOOKING_START)throw new HttpError(400,'INVALID_DATE');
+        const updated=db().transaction(()=>{
+          const booking=db().prepare(`SELECT ${bookingColumns} FROM bookings WHERE id=?`).get(input.id) as Booking|undefined;
+          if(!booking)throw new HttpError(404,'NOT_FOUND');
+          if(!['pending','confirmed'].includes(booking.status))throw new HttpError(400,'BOOKING_NOT_EDITABLE');
+          if(booking.date!==input.expectedDate||booking.start_min!==input.expectedStartMin)throw new HttpError(409,'BOOKING_CHANGED');
+          const start=timeMinute(input.time);
+          if(booking.date===input.date&&booking.start_min===start)return booking;
+          if(db().prepare("SELECT 1 FROM booking_notifications WHERE booking_id=? AND status='sending' LIMIT 1").get(booking.id))throw new HttpError(409,'NOTIFICATION_IN_PROGRESS');
+          if(!getRescheduleSlots(input.date,booking).some(slot=>slot.time===input.time&&slot.available))throw new HttpError(409,'SLOT_UNAVAILABLE');
+          const end=start+(booking.end_min-booking.start_min);
+          db().prepare('UPDATE bookings SET date=?,start_min=?,end_min=? WHERE id=?').run(input.date,start,end,booking.id);
+          const moved={...booking,date:input.date,start_min:start,end_min:end};
+          rescheduleBookingNotifications(moved);
+          return moved;
+        }).immediate();
+        return ok({booking:publicBooking(updated)});
       }
       if (route === "admin/upload") {
         const bytes = await limitedBody(request, 8_500_000);

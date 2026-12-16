@@ -7,8 +7,8 @@ import {randomUUID} from 'node:crypto';
 import type {Booking} from '../lib/types';
 process.env.DATA_DIR=mkdtempSync(path.join(tmpdir(),'sk-whatsapp-'));
 let db:typeof import('../lib/db')['db'];
-let {enqueueBookingNotifications,processBookingNotifications,whatsappPhone,notificationParameters,notificationAvailability,sendWhatsApp}={} as typeof import('../lib/booking-notifications');
-before(async()=>{({db}=await import('../lib/db'));({enqueueBookingNotifications,processBookingNotifications,whatsappPhone,notificationParameters,notificationAvailability,sendWhatsApp}=await import('../lib/booking-notifications'))});
+let {enqueueBookingNotifications,rescheduleBookingNotifications,processBookingNotifications,whatsappPhone,notificationParameters,notificationAvailability,sendWhatsApp}={} as typeof import('../lib/booking-notifications');
+before(async()=>{({db}=await import('../lib/db'));({enqueueBookingNotifications,rescheduleBookingNotifications,processBookingNotifications,whatsappPhone,notificationParameters,notificationAvailability,sendWhatsApp}=await import('../lib/booking-notifications'))});
 const now=Date.parse('2026-11-30T09:00:00Z');
 function booking(overrides:Partial<Booking>={}) {
  const value:Booking={id:randomUUID(),customer_id:'test',service_id:'youth-facial',service_title:'Jauniešu procedūra',date:'2026-12-03',start_min:720,end_min:780,name:'Test Client',phone:'+37120000000',email:'',status:'confirmed',lang:'lv',created_at:new Date(now).toISOString(),quoted_price_min:50,quoted_price_max:50,whatsapp_opt_in:1,...overrides};
@@ -16,6 +16,24 @@ function booking(overrides:Partial<Booking>={}) {
  return value;
 }
 after(()=>db().close());
+test('rescheduling moves unsent reminders, cancels late reminders and never repeats accepted delivery',()=>{
+ const value=booking();enqueueBookingNotifications(value,now);
+ const moved={...value,date:'2026-12-05',start_min:900,end_min:960};
+ rescheduleBookingNotifications(moved,now);
+ const reminder=()=>db().prepare("SELECT status,due_at FROM booking_notifications WHERE booking_id=? AND kind='reminder'").get(value.id) as {status:string;due_at:number};
+ assert.deepEqual(reminder(),{status:'queued',due_at:Date.parse('2026-12-04T13:00:00Z')});
+ rescheduleBookingNotifications({...moved,date:'2026-11-30'},now);
+ assert.equal(reminder().status,'cancelled');
+ rescheduleBookingNotifications(moved,now);assert.equal(reminder().status,'queued');
+ db().prepare("UPDATE booking_notifications SET status='delivered',provider_id='test-delivered',attempts=1 WHERE booking_id=? AND kind='reminder'").run(value.id);
+ rescheduleBookingNotifications({...moved,date:'2026-12-06'},now);
+ assert.deepEqual(reminder(),{status:'delivered',due_at:Date.parse('2026-12-04T13:00:00Z')});
+ const declined=booking({whatsapp_opt_in:0});rescheduleBookingNotifications(declined,now);
+ assert.equal((db().prepare('SELECT COUNT(*) AS n FROM booking_notifications WHERE booking_id=?').get(declined.id) as {n:number}).n,0);
+ const late=booking({date:'2026-11-30'});enqueueBookingNotifications(late,now);
+ rescheduleBookingNotifications({...late,date:'2026-12-05'},now);
+ assert.equal((db().prepare("SELECT COUNT(*) AS n FROM booking_notifications WHERE booking_id=? AND kind='reminder'").get(late.id) as {n:number}).n,1);
+});
 test('YCloud sending remains gated by approval and consent and sends eight template parameters',async()=>{
  const savedFetch=globalThis.fetch;
  const settings={WHATSAPP_PROVIDER:'ycloud',WHATSAPP_ENABLED:'true',YCLOUD_API_KEY:'test-key',YCLOUD_WHATSAPP_FROM:'+37126054744',YCLOUD_WABA_ID:'test-account',YCLOUD_WEBHOOK_SECRET:'test-secret',WHATSAPP_CONFIRMATION_TEMPLATE_LV:'skinstinct_confirmation',WHATSAPP_REMINDER_TEMPLATE_LV:'skinstinct_reminder',WHATSAPP_TEMPLATES_APPROVED_LV:'false'};

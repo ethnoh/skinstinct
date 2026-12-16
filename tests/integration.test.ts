@@ -617,3 +617,41 @@ test('private clinical API uses the administrator session directly and denies pu
  const expirationDb=new Database(path.join(directory,'skinstinct.db'));expirationDb.prepare('UPDATE sessions SET expires_at=?').run(Date.now()-60_000);expirationDb.close();
  assert.equal((await fetch(origin+'/api/clinical/clients',{headers:{Cookie:otherAdmin}})).status,401,'An expired administrator session must still be denied');
 });
+
+test('admin reschedules the same appointment outside hours while preventing overlaps, stale edits and racing moves',async()=>{
+ const login=await post('/api/auth/login',{password});assert.equal(login.status,200);const admin=cookieOf(login,'sk_admin');
+ const offset=(days:number)=>{const date=new Date(today()+'T12:00:00Z');date.setUTCDate(date.getUTCDate()+days);return date.toISOString().slice(0,10)};
+ const first=offset(45),second=offset(46),third=offset(47);
+ const create=async(date:string,time:string,name:string)=>{const response=await post('/api/admin/booking/create',{date,time,serviceId:'youth-facial',name,phone:'+37120000001'},admin);assert.equal(response.status,200);return (await response.json()).booking};
+ const original=await create(first,'18:00','QA Reschedule A');
+ const occupied=await create(second,'18:00','QA Reschedule B');
+ const body={id:original.id,date:second,time:'18:00',expectedDate:original.date,expectedStartMin:original.start_min};
+ assert.equal((await post('/api/admin/booking/reschedule',body)).status,401);
+ assert.equal((await post('/api/admin/booking/reschedule',body,admin,'https://attacker.invalid')).status,403);
+ assert.equal((await fetch(`${origin}/api/admin/availability?date=${first}&booking=${original.id}`)).status,401);
+ const ownSlots=await(await fetch(`${origin}/api/admin/availability?date=${first}&booking=${original.id}`,{headers:{Cookie:admin}})).json();
+ assert.ok(ownSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:00'&&slot.available),'The appointment does not block itself');
+ assert.equal((await post('/api/admin/booking/reschedule',body,admin)).status,409);
+ assert.equal((await post('/api/admin/booking/reschedule',{...body,time:'19:15'},admin)).status,409,'The buffer after another appointment is enforced');
+ assert.equal((await post('/api/admin/booking/reschedule',{...body,time:'23:45'},admin)).status,409,'The visit must finish before midnight');
+ const state=await(await fetch(origin+'/api/admin',{headers:{Cookie:admin}})).json();
+ const changed=state.services.map((service:{id:string;duration:number;active:boolean})=>service.id===original.service_id?{...service,active:false,duration:service.duration+15}:service);
+ assert.equal((await post('/api/admin/content',{type:'services',data:changed},admin)).status,200);
+ try{
+  assert.equal((await post('/api/admin/block',{date:second,start:'20:00',end:'23:00',note:'QA rescheduling ignores public blocks'},admin)).status,200);
+  const movedResponse=await post('/api/admin/booking/reschedule',{...body,time:'20:00'},admin);assert.equal(movedResponse.status,200);const moved=(await movedResponse.json()).booking;
+  assert.equal(moved.id,original.id);assert.equal(moved.date,second);assert.equal(moved.start_min,1200);
+  assert.equal(moved.end_min-moved.start_min,original.end_min-original.start_min,'The original duration survives later service edits');
+  for(const field of ['customer_id','service_id','service_title','name','phone','email','status','lang','created_at','quoted_price_min','quoted_price_max','whatsapp_opt_in'])assert.equal(moved[field],original[field],field+' remains unchanged');
+  const stale=await post('/api/admin/booking/reschedule',{...body,time:'21:30'},admin);assert.equal(stale.status,409);assert.equal((await stale.json()).error,'BOOKING_CHANGED');
+ }finally{assert.equal((await post('/api/admin/content',{type:'services',data:state.services},admin)).status,200)}
+ const left=await create(first,'18:00','QA Race Left'),right=await create(first,'20:00','QA Race Right');
+ const connection=new Database(path.join(directory,'skinstinct.db'));
+ connection.prepare("INSERT INTO booking_notifications(id,booking_id,kind,due_at,status,updated_at) VALUES (?,?,'confirmation',?,'sending',?)").run('qa-reschedule-sending',left.id,Date.now(),Date.now());
+ const guarded=await post('/api/admin/booking/reschedule',{id:left.id,date:third,time:'18:00',expectedDate:left.date,expectedStartMin:left.start_min},admin);assert.equal(guarded.status,409);assert.equal((await guarded.json()).error,'NOTIFICATION_IN_PROGRESS');
+ connection.prepare('DELETE FROM booking_notifications WHERE id=?').run('qa-reschedule-sending');connection.close();
+ const results=await Promise.all([left,right].map(booking=>post('/api/admin/booking/reschedule',{id:booking.id,date:third,time:'18:00',expectedDate:booking.date,expectedStartMin:booking.start_min},admin)));
+ assert.deepEqual(results.map(result=>result.status).sort(),[200,409],'Only one move can claim the new slot');
+ assert.equal((await post('/api/admin/booking',{id:occupied.id,status:'cancelled'},admin)).status,200);
+ assert.equal((await post('/api/admin/booking/reschedule',{id:occupied.id,date:third,time:'21:00',expectedDate:occupied.date,expectedStartMin:occupied.start_min},admin)).status,400);
+});

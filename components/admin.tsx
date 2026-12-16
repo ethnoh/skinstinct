@@ -1,5 +1,6 @@
 "use client";
 import {NotificationStatus} from './notification-status';
+import {BookingReschedule} from './booking-reschedule';
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -263,6 +264,7 @@ export function Admin() {
   const [statusFilter, setStatusFilter] = useState("");
   const [dateFilter, setDateFilter] = useState("");
   const [phoneBookingOpen, setPhoneBookingOpen] = useState(false);
+  const [reschedulingId,setReschedulingId]=useState('');
   const [manualDate,setManualDate]=useState(''),[manualService,setManualService]=useState(''),[manualTime,setManualTime]=useState('');
   const [manualSlots,setManualSlots]=useState<{date:string;service:string;slots:{time:string;available:boolean}[]}|null>(null);
   const [slotError,setSlotError]=useState('');
@@ -294,7 +296,8 @@ export function Admin() {
       await load();
       setMessage(success);
     } catch (e) {
-      setError(
+      setError(e instanceof Error&&e.message==='SLOT_UNAVAILABLE'
+        ?'Izvēlētais laiks vairs nav brīvs. Izvēlies citu, ievērojot starplaiku starp vizītēm.' :
         e instanceof Error && e.message === "INVALID_DATA"
           ? "Pārbaudi datus. Publicēšanai aizpildi virsrakstus un tekstu visās trīs valodās. Pārbaudi cenas, ilgumu un kontaktinformāciju."
           : errorMessage(e, "lv"),
@@ -315,6 +318,7 @@ export function Admin() {
     setFilter("");
     setStatusFilter("");
     setDateFilter("");
+    setReschedulingId('');
   }
   async function logout() {
     if(clinicalDirty&&!window.confirm('Ir nesaglabātas izmaiņas klienta kartē. Atmest un izrakstīties?'))return;
@@ -408,6 +412,8 @@ export function Admin() {
                         <tr key={b.id}>
                           <td>
                             <strong>{time(b.start_min)} - {time(b.end_min)}</strong>
+                            {['pending','confirmed'].includes(b.status)&&<button type="button" className="text-button" data-reschedule-id={b.id} disabled={pending}
+                              onClick={()=>{setError('');setMessage('');setPhoneBookingOpen(false);setReschedulingId(reschedulingId===b.id?'':b.id)}}>Mainīt laiku</button>}
                           </td>
                           <td>
                             <strong>{b.name}</strong>
@@ -456,6 +462,17 @@ export function Admin() {
                   </tbody>
                 </table>
               </div>
+              {items.filter(b=>b.date===date&&b.id===reschedulingId&&['pending','confirmed'].includes(b.status)).map(b=><BookingReschedule
+                key={b.id} booking={b} minDate={bookingDateMin} maxDate={bookingDateMax} pending={pending} saveError={error}
+                onCancel={()=>setReschedulingId('')}
+                onSave={(newDate,newTime)=>void act(async()=>{
+                  await api('/api/admin/booking/reschedule',{id:b.id,date:newDate,time:newTime,expectedDate:b.date,expectedStartMin:b.start_min});
+                  setReschedulingId('');
+                  if(dateFilter)setDateFilter(newDate);
+                  if(selectedDay)setSelectedDay(newDate);
+                  setMonth(newDate.slice(0,7));
+                },`Pieraksts pārcelts uz ${dateLabel(newDate,'lv')}, plkst. ${newTime}`)}
+              />)}
             </section>
           ))}
       </div>
