@@ -5,6 +5,9 @@ import { emptyClientCard } from "../lib/clinical-schema";
 test("printable consent templates separate initial intake from visit consent and escape client data", () => {
   const blank = renderClinicalForms();
   assert.equal((blank.match(/class="sheet(?: client-copy)?"/g) || []).length, 4);
+  assert.equal((blank.match(/<section\b/g) || []).length, 4, 'The complete pack contains no blank spacer sheets');
+  assert.ok(!blank.includes('break-before:right'), 'Copies start on the next page without forcing a blank reverse side');
+  assert.equal((renderClinicalForms({section:'agreement'}).match(/<section\b/g)||[]).length,2,'The two agreement copies print consecutively');
   const pages=blank.match(/<section class="sheet(?: client-copy)?">[\s\S]*?<\/section>/g)!;
   for(let i=0;i<pages.length;i++){
     const identified=i===0||i===3;

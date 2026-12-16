@@ -74,7 +74,7 @@ export function ClinicalPrintForms({
   return (
     <div className="clinical-form">
       <h3>Izdrukājamie klienta dokumenti</h3>
-      <p className="clinical-help">Pirmreizējais komplekts: divi vienādi vienošanās eksemplāri, parakstāma veselības anamnēze un parakstāms pielikums par metodēm un riskiem. Klienta vienošanās eksemplārs sākas uz atsevišķas lapas arī abpusējā drukā.</p>
+      <p className="clinical-help">Pirmreizējais komplekts: divi vienādi vienošanās eksemplāri, parakstāma veselības anamnēze un parakstāms pielikums par metodēm un riskiem. Komplekta lapas seko cita citai bez papildu tukšām lapām.</p>
       <p className="clinical-help">Pēckopšanas kartiņu drukā atsevišķi un izsniedz klientam; papildu norādījumus vari pierakstīt ar roku. Ādas un mājas kopšanas karte un vizīšu plāni glabājas datorā un pirmreizējā drukas komplektā nav iekļauti. Vajadzības gadījumā tos vari izdrukāt atsevišķi.</p>
       <label>
         Ko drukāt
