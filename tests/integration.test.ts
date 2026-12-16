@@ -613,6 +613,7 @@ test('private clinical API uses the administrator session directly and denies pu
  const otherLogin=await post('/api/auth/login',{password}),otherAdmin=cookieOf(otherLogin,'sk_admin');assert.equal(otherLogin.status,200);
  const loggedOut=await post('/api/auth/logout',{},admin);assert.equal(loggedOut.status,200);assert.equal((await fetch(origin+documentPath,{headers:{Cookie:cookie}})).status,401);
  assert.equal((await fetch(origin+'/api/clinical/clients',{headers:{Cookie:otherAdmin}})).status,200);
- const expirationDb=new Database(path.join(directory,'skinstinct.db'));expirationDb.prepare('UPDATE sessions SET expires_at=?').run(Date.now()-1);expirationDb.close();
+ // Keep the expired fixture clear of millisecond clock differences between the test and server processes.
+ const expirationDb=new Database(path.join(directory,'skinstinct.db'));expirationDb.prepare('UPDATE sessions SET expires_at=?').run(Date.now()-60_000);expirationDb.close();
  assert.equal((await fetch(origin+'/api/clinical/clients',{headers:{Cookie:otherAdmin}})).status,401,'An expired administrator session must still be denied');
 });

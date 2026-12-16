@@ -65,9 +65,9 @@ export function renderClinicalForms(
   }
     sheets.push(`<section class="sheet">${head("Pēckopšanas norādījumi klientam", "6")}
  <h2>Saudzīga kopšana</h2><p>Lieto individuāli ieteiktu attīrīšanu un mitrināšanu. Neberzē ādu un nenoplēs lobīšanos vai kreveles. Atjauno aktīvos līdzekļus, pīlingus un kosmētiku pēc speciālista norādītā laika. Sargā ādu no tiešas saules; lieto piemērotu plaša spektra SPF 30 vai augstāku, ja ādas stāvoklis un saņemtās instrukcijas to pieļauj.</p>
- <h2>Pēc injekcijām</h2><p>Neaiztiec punkciju vietas ar netīrām rokām, nespied papulas un neveic pašmasāžu, ja tā nav īpaši norādīta. Kosmētikas, sporta, saunas, karstuma, baseina un citu procedūru atsākšanas laiku nosaka konkrētais preparāts un speciālista norādījumi. Nelieto zāles un nepārtrauc ārsta izrakstītu terapiju bez saskaņošanas.</p>
+ <h2>Pēc injekcijām</h2><p>Neaiztiec injekcijas dūrienu vietas. Neveic pašmasāžu. Kosmētikas, sporta, saunas, karstuma, baseina un citu procedūru atsākšana ne ātrāk kā pēc 3 dienām. Visām papulām jābūt pazudušām.</p>
  <h2>Papildu norādījumi</h2><div class="blank"></div><div class="blank"></div><div class="blank"></div>
- <h2>Kad sazināties nekavējoties</h2><p>Par pieaugošām sāpēm, strauji pieaugošu tūsku, izteiktu karstumu / apsārtumu, strutām, drudzi vai citu negaidītu pasliktināšanos nekavējoties sazinies ar speciālistu vai ārstu. Pēc injekcijas neparasti stipras sāpes, ādas bālums vai tīklveida krāsas pārmaiņas prasa tūlītēju medicīnisku izvērtējumu — negaidi nākamo vizīti.</p>
+ <h2>Kad sazināties nekavējoties</h2><p>Pie jebkuriem netipiskiem vai pieaugošiem simptomiem sazinieties ar speciālistu vai konsultējieties ar ārstējošo ārstu.</p>
  ${foot}</section>`);
   const sections:Record<ClinicalFormSection,number[]>={all:[0,1,3,0],base:[0,1,3,0],agreement:[0,0],anamnesis:[1],risks:[3],skin:[2],visit:[4], 'visit-plan':[4],aftercare:[5]};
   const indexes=sections[section];

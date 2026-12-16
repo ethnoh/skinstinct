@@ -46,7 +46,7 @@ test("printable consent templates separate initial intake from visit consent and
   const aftercare=renderClinicalForms({section:'aftercare'});
   for(const removed of ['Datums un procedūra','Dzimšanas datums','E-pasts','paraksts','113','112','Norādījumi izskaidroti un kopija izsniegta']) assert.ok(!aftercare.includes(removed),`Generic aftercare omits ${removed}`);
   assert.ok(aftercare.includes('Papildu norādījumi'));
-  assert.ok(aftercare.includes('nekavējoties sazinies ar speciālistu vai ārstu'));
+  assert.ok(aftercare.includes('sazinieties ar speciālistu vai konsultējieties ar ārstējošo ārstu'));
   assert.equal(aftercare,renderClinicalForms({section:'aftercare',client:{...emptyClientCard(),name:'Private test name'}}),'Aftercare is the same handout for every client');
   assert.ok(blank.includes("piekrišanu tai fiksējam vizītes pielikumā"));
   assert.ok(!blank.includes("Pamatanketu aizpilda sākumā"));
