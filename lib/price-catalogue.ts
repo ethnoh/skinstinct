@@ -120,7 +120,7 @@ export const priceCatalogue: Service[] = [
     "injections",
     confirmedDurations.mesotherapy,
     140,
-    "/images/injection-oxelle-client-v5.webp",
+    "/images/injection-oxelle-client-v7.webp",
   ),
   service(
     "biorevitalisation",
