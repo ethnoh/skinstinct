@@ -7,7 +7,9 @@ test('injection passport imposes four A5 pages on one duplex A4 sheet in folding
   const html=renderClinicalForms({section:'injection-passport'});
   assert.equal((html.match(/class="passport-sheet"/g)||[]).length,2);
   assert.deepEqual([...html.matchAll(/data-page="(\d+)"/g)].map(match=>Number(match[1])),[4,1,2,3]);
-  assert.equal((html.match(/class="passport-sticker"/g)||[]).length,2);
+  assert.equal((html.match(/class="passport-sticker"/g)||[]).length,8);
+  assert.deepEqual([...html.matchAll(/data-record="(\d+)"/g)].map(match=>Number(match[1])),[7,8,1,2,3,4,5,6]);
+  assert.equal((html.match(/Informācija par injicējamo preparātu/g)||[]).length,8);
   assert.ok(html.includes('@page{size:A4 landscape;margin:0}'));
   assert.ok(!renderClinicalForms().includes('passport-sheet'),'The passport is a separate print choice');
 });

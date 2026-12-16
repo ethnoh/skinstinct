@@ -84,12 +84,12 @@ export function ClinicalPrintForms({
           <option value="anamnesis">Pirmreizējā veselības anamnēze</option>
           <option value="risks">Vienošanās pielikums: metodes un riski</option>
           <option value="aftercare">Pēckopšanas kartiņa klientam</option>
-          <option value="injection-passport">Injekciju pase (A4 pārlokāma grāmatiņa)</option>
+          <option value="injection-passport">Injekciju pase (8 procedūrām, A4 pārlokāma)</option>
           <option value="skin">Ādas un mājas kopšanas karte (pēc vajadzības)</option>
           <option value="visit-plan">Vizītes plāns un piekrišana (pēc vajadzības)</option>
         </select>
       </label>
-      {section==='injection-passport'&&<p className="clinical-help">4 A5 lappuses no vienas A4 lapas. Drukā A4 horizontāli, abpusēji, apgriežot pa īso malu, mērogā 100%, bez pārlūka galvenēm un kājenēm. Lapu secība jau sagatavota grāmatiņai, tāpēc printerī papildu grāmatiņas režīmu neieslēdz. Pārloki lapu pa vidu.</p>}
+      {section==='injection-passport'&&<p className="clinical-help">8 procedūru ieraksti, pa diviem katrā lappusē, arī uz vāka. 4 A5 lappuses no vienas A4 lapas. Drukā A4 horizontāli, abpusēji, apgriežot pa īso malu, mērogā 100%, bez pārlūka galvenēm un kājenēm. Lapu secība jau sagatavota grāmatiņai, tāpēc printerī papildu grāmatiņas režīmu neieslēdz. Pārloki lapu pa vidu.</p>}
       <label className="clinical-check">
         <input
           type="checkbox"
