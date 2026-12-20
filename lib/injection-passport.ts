@@ -6,7 +6,7 @@ const escape = (value: string = '') => value.replace(/[&<>"']/g, character =>
 const field = (label: string, value = '') =>
   `<div class="passport-field"><span>${label}</span><div class="writing-line">${escape(value) || '&nbsp;'}</div></div>`;
 const record = (number:number) => `<article class="passport-record" data-record="${number}">
-  <div class="record-heading"><b>${number}. procedūra</b><div class="record-date">Datums <span></span></div></div>
+  <div class="record-heading"><b>Procedūras ieraksts</b><div class="record-date">Datums <span></span></div></div>
   <div class="passport-row">${field('Procedūra')}${field('Apstrādātā zona')}</div>
   <div class="record-product"><b>Informācija par injicējamo preparātu</b><small>Nosaukums, ražotājs, partija / sērija (LOT), derīgums</small>
     <div class="product-contents"><div class="product-notes"><div class="writing-line">&nbsp;</div><div class="writing-line">&nbsp;</div><div class="writing-line">&nbsp;</div></div><div class="passport-sticker">Vieta uzlīmei</div></div>
@@ -53,9 +53,9 @@ export function renderInjectionPassport({client}: {client?: Pick<ClientCard,'nam
   const pages=Array.from({length:4},(_,index)=>{
     const number=index+1,first=index*2+1;
     const header=index===0
-      ?`<div class="passport-brand">SKINSTINCT <span>8 procedūrām</span></div><h1>Injekciju pase</h1><div class="passport-row passport-identity">${field('Vārds, uzvārds',client?.name)}${field('Dzimšanas datums',client?.birthDate)}</div><p class="passport-note">Ņem līdzi arī pie cita speciālista. Ja dati salasāmi uz uzlīmes, tos atkārtoti neraksta.</p>`
-      :`<div class="passport-brand">SKINSTINCT <span>INJEKCIJU PASE</span></div><h2>Procedūru ieraksti ${first} un ${first+1}</h2><p class="passport-note">Preparāta datus ieraksta vai ielīmē salasāmu uzlīmi.</p>`;
-    return `<section class="passport-page" data-page="${number}"><header>${header}</header><div class="passport-records">${record(first)}${record(first+1)}</div><footer class="passport-footer"><div>Valērija Razujeva · +371 26054744<br>Pļaviņu iela 51, Jēkabpils · skinstinct.lv</div><span>${number} / 4</span></footer></section>`;
+      ?`<div class="passport-brand">SKINSTINCT <span>INJEKCIJU PASE</span></div><h1>Injekciju pase</h1><div class="passport-row passport-identity">${field('Vārds, uzvārds',client?.name)}${field('Dzimšanas datums',client?.birthDate)}</div><p class="passport-note">Ņem līdzi arī pie cita speciālista. Ja dati salasāmi uz uzlīmes, tos atkārtoti neraksta.</p>`
+      :`<div class="passport-brand">SKINSTINCT <span>INJEKCIJU PASE</span></div><h2>Procedūru ieraksti</h2><p class="passport-note">Preparāta datus ieraksta vai ielīmē salasāmu uzlīmi.</p>`;
+    return `<section class="passport-page" data-page="${number}"><header>${header}</header><div class="passport-records">${record(first)}${record(first+1)}</div><footer class="passport-footer"><div>Valērija Razujeva · +371 26054744<br>Pļaviņu iela 51, Jēkabpils · skinstinct.lv</div></footer></section>`;
   });
   // One folded A4 sheet: outside [back, cover], inside [left, right].
   const spreads = [[4,1],[2,3]];
