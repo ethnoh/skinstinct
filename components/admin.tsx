@@ -1551,7 +1551,7 @@ export function Admin() {
                       </div>
                       <p className="admin-hint">
                         {
-                          "Pieraksts pieejams 90 dienām uz priekšu, vismaz 1 stundu iepriekš. Vizīšu sākuma solis: 30 minūtes. Laika josla: Europe/Riga."
+                          "Pieraksts pieejams 90 dienām uz priekšu, vismaz 1 stundu iepriekš. Vizīšu sākuma solis: 15 minūtes. Laika josla: Europe/Riga."
                         }
                       </p>
                     </div>

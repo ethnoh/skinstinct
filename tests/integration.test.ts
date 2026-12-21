@@ -334,7 +334,7 @@ test("Booking lifecycle, isolation, content management and restart persistence",
       const occupiedSlots=await(await fetch(extendedUrl,{headers:{Cookie:admin}})).json();
       assert.ok(!occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='16:30'&&slot.available));
       assert.ok(!occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:00'&&slot.available));
-      assert.ok(!occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:15'&&slot.available));
+      assert.ok(occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:15'&&slot.available));
       assert.ok(occupiedSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:30'&&slot.available));
       assert.equal((await post('/api/admin/booking/create',{date:extendedDay,time:'16:30',serviceId:'introductory-treatment',name:'QA Collision',phone:'+37120000006'},admin)).status,409);
       assert.equal((await post('/api/admin/booking',{id:extendedId,status:'cancelled'},admin)).status,200);
@@ -632,7 +632,7 @@ test('admin reschedules the same appointment outside hours while preventing over
  const ownSlots=await(await fetch(`${origin}/api/admin/availability?date=${first}&booking=${original.id}`,{headers:{Cookie:admin}})).json();
  assert.ok(ownSlots.slots.some((slot:{time:string;available:boolean})=>slot.time==='18:00'&&slot.available),'The appointment does not block itself');
  assert.equal((await post('/api/admin/booking/reschedule',body,admin)).status,409);
- assert.equal((await post('/api/admin/booking/reschedule',{...body,time:'19:15'},admin)).status,409,'The buffer after another appointment is enforced');
+ assert.equal((await post('/api/admin/booking/reschedule',{...body,time:'19:00'},admin)).status,409,'The buffer after another appointment is enforced');
  assert.equal((await post('/api/admin/booking/reschedule',{...body,time:'23:45'},admin)).status,409,'The visit must finish before midnight');
  const state=await(await fetch(origin+'/api/admin',{headers:{Cookie:admin}})).json();
  const changed=state.services.map((service:{id:string;duration:number;active:boolean})=>service.id===original.service_id?{...service,active:false,duration:service.duration+15}:service);
