@@ -9,6 +9,7 @@ import { initialSettings } from "../lib/content";
 import { servicePrice, serviceDuration } from "../lib/service-display";
 import { serviceSchema } from "../lib/validation";
 import { priceForDate } from '../lib/opening-offer';
+import {isPublicHoliday} from '../lib/holidays';
 
 test('introductory prices follow visit dates and preserve price ranges', () => {
   const service = {price:120,priceMax:240};
@@ -17,6 +18,7 @@ test('introductory prices follow visit dates and preserve price ranges', () => {
   assert.deepEqual(priceForDate(service,'2026-12-31'),{price:110,priceMax:230});
   assert.deepEqual(priceForDate(service,'2027-01-01'),service);
   assert.deepEqual(priceForDate({...service,bookable:false},'2026-12-01'),service);
+  assert.deepEqual(priceForDate({...service,openingOfferEligible:false},'2026-12-01'),service);
 });
 
 test("price ranges stay ranges, zero stays free, and cents are not rounded away", () => {
@@ -30,8 +32,8 @@ test("price ranges stay ranges, zero stays free, and cents are not rounded away"
 });
 
 test("all published treatments have valid prices and confirmed schedulable durations", () => {
-  assert.equal(priceCatalogue.length, 12);
-  assert.equal(new Set(priceCatalogue.map((s) => s.id)).size, 12);
+  assert.equal(priceCatalogue.length, 14);
+  assert.equal(new Set(priceCatalogue.map((s) => s.id)).size, 14);
   for (const service of priceCatalogue) {
     assert.ok(
       serviceSchema.safeParse(service).success,
@@ -84,7 +86,7 @@ test("price release retires old entries without deleting them, preserves uploads
   const { db, getServices, getSettings, setContent } = await import("../lib/db");
   try {
     const services = getServices();
-    assert.equal(services.filter((s) => s.active).length, 13);
+    assert.equal(services.filter((s) => s.active).length, 15);
     assert.equal(services.filter(service=>service.group==='injections').length,3);
     assert.deepEqual(services.filter(service=>service.group==='injections').map(service=>[service.price,service.priceMax]),[[140,null],[190,null],[240,null]]);
     assert.ok(db().prepare('SELECT 1 FROM content WHERE key=?').get('injection-catalogue-release-2026-12-15'));
@@ -103,6 +105,7 @@ test("price release retires old entries without deleting them, preserves uploads
     const { getSlots, today } = await import("../lib/booking");
     const date = new Date((today() < '2026-12-01' ? '2026-12-01' : today()) + "T12:00:00Z");
     date.setUTCDate(date.getUTCDate() + 1);
+    while(isPublicHoliday(date.toISOString().slice(0,10))||db().prepare('SELECT 1 FROM blocks WHERE date=?').get(date.toISOString().slice(0,10)))date.setUTCDate(date.getUTCDate()+1);
     assert.deepEqual(
       getSlots(date.toISOString().slice(0, 10), "skinstinct-signature").map((s) => s.time),
       ["10:00", "10:15", "10:30"],

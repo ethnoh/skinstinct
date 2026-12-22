@@ -43,6 +43,7 @@ export const serviceSchema = z
     group: z.enum(["face", "diagnostics", "injections", "massage"]).optional(),
     active: z.boolean(),
     bookable: z.boolean().optional(),
+    openingOfferEligible: z.boolean().optional(),
     image: imagePath,
   })
   .refine((v) => !v.active || Object.values(v.title).every((title) => title.length >= 2))

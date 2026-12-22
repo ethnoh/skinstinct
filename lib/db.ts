@@ -6,7 +6,7 @@ import type { Article, Localized, Service, SiteSettings } from "./types";
 import { addressCase } from "./address-case";
 import { journalArticles } from "./journal-content";
 import { journalTopicArticles } from './journal-topics';
-import { applyPriceRelease, introductoryTreatment, priceBookingNotice, priceCatalogue } from "./price-catalogue";
+import { applyPriceRelease, introductoryTreatment, priceBookingNotice, priceCatalogue, standaloneFacialServices } from "./price-catalogue";
 import {localSearchDescription,previousSearchDescription,studioPhone,studioSchedule} from './studio-details';
 import {cleanJournalBody} from './journal-cleanup';
 import {procedureImages} from './procedure-images';
@@ -469,6 +469,15 @@ export function db() {
     const service=services.find(item=>item.id==='mesotherapy');
     const replacement=priceCatalogue.find(item=>item.id==='mesotherapy');
     if(service&&replacement)service.image=replacement.image;
+    instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
+    insert.run(marker,'true');
+  })();
+  instance.transaction(() => {
+    const marker='standalone-facial-services-release-2026-12-22';
+    if(instance!.prepare('SELECT 1 FROM content WHERE key=?').get(marker))return;
+    const row=instance!.prepare("SELECT value FROM content WHERE key='services'").get() as {value:string};
+    const services=JSON.parse(row.value) as Service[];
+    for(const service of standaloneFacialServices)if(!services.some(saved=>saved.id===service.id))services.push(service);
     instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
     insert.run(marker,'true');
   })();

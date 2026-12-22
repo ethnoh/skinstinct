@@ -12,6 +12,7 @@ export type Service = {
   group?: "face" | "diagnostics" | "injections" | "massage";
   active: boolean;
   bookable?: boolean;
+  openingOfferEligible?: boolean;
   image: string;
 };
 export type Article = {

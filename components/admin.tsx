@@ -1212,6 +1212,10 @@ export function Admin() {
                           <input type="checkbox" checked={s.bookable !== false} onChange={e => updateService(s.id, {bookable:e.target.checked})} />
                           <span>Atļaut pieteikties tiešsaistē</span>
                         </label>
+                        <label className="checkbox-label">
+                          <input type="checkbox" checked={s.openingOfferEligible !== false} onChange={e=>updateService(s.id,{openingOfferEligible:e.target.checked})}/>
+                          <span>Piemērot decembra iepazīšanās atlaidi</span>
+                        </label>
                         <LField
                           label="Nosaukums"
                           value={s.title}

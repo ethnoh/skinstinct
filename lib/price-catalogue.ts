@@ -214,6 +214,30 @@ export const priceCatalogue: Service[] = [
   ),
 ];
 
+export const standaloneFacialServices: Service[] = [
+  service(
+    'milia-comedone-extraction',
+    text('Mīliju un komedonu ekstrakcija','Milia and comedone extraction','Удаление милиумов и комедонов'),
+    text(
+      'Atsevišķa procedūra mīliju un komedonu manuālai izņemšanai. Cena atkarīga no to daudzuma un apstrādes apjoma.',
+      'A standalone treatment for the manual extraction of milia and comedones. The price depends on their number and the extent of the treatment.',
+      'Отдельная процедура ручного удаления милиумов и комедонов. Стоимость зависит от их количества и объёма работы.',
+    ),
+    'face',30,10,'/images/procedure-extraction-v1.webp',{priceMax:20,openingOfferEligible:false},
+  ),
+  service(
+    'facial-waxing',
+    text('Sejas zonu vaksācija','Facial waxing','Восковая депиляция зон лица'),
+    text(
+      'Uzacu formas korekcija, virslūpas, zoda vai citu nevēlamo sejas matiņu noņemšana ar vasku. Viena zona maksā 10 €, vairākas zonas 15 €. Sejas kopšanas procedūras ietvaros, iepriekš vienojoties, vaksācija ir iekļauta procedūras cenā. Pieejama arī kā atsevišķa procedūra.',
+      'Eyebrow shaping and waxing of the upper lip, chin or other unwanted facial hair. One area costs €10; multiple areas cost €15. By prior agreement, facial waxing is included in the price of a facial treatment. It can also be booked separately.',
+      'Коррекция формы бровей, удаление воском волосков над верхней губой, на подбородке или в других зонах лица. Одна зона стоит 10 €, несколько зон 15 €. По предварительной договорённости депиляция входит в стоимость уходовой процедуры для лица. Также доступна отдельно.',
+    ),
+    'face',15,10,'/images/procedure-waxing-v1.webp',{priceMax:15,openingOfferEligible:false},
+  ),
+];
+priceCatalogue.push(...standaloneFacialServices);
+
 export const introductoryTreatment: Service = service(
   'introductory-treatment',
   text('Iepazīšanās procedūra', 'Introductory treatment', 'Ознакомительная процедура'),

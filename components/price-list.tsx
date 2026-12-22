@@ -120,9 +120,9 @@ export function PriceList({
         <p className="price-footnote">
           {
             {
-              lv: "* Injekciju procedūrām precīza cena atkarīga no preparāta daudzuma, izvēlētajām zonām un individuālā plāna. To saskaņosim pirms procedūras.",
-              en: "* The exact price of injectable treatments depends on the product quantity, chosen areas and individual plan. We will agree on it before the treatment.",
-              ru: "* Точная стоимость инъекционных процедур зависит от количества препарата, выбранных зон и индивидуального плана. Согласуем её до процедуры.",
+              lv: "* Precīza cena atkarīga no procedūras apjoma, izvēlētajām zonām un individuālā plāna. To saskaņosim pirms procedūras.",
+              en: "* The exact price depends on the extent of the treatment, chosen areas and individual plan. We will agree on it before the treatment.",
+              ru: "* Точная стоимость зависит от объёма процедуры, выбранных зон и индивидуального плана. Согласуем её до процедуры.",
             }[lang]
           }
         </p>

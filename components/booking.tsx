@@ -433,9 +433,9 @@ export function BookingWidget({
                     <small>
                       {
                         {
-                          lv: "Precīzu cenu saskaņosim pirms procedūras atbilstoši preparāta daudzumam un individuālajam plānam.",
-                          en: "We will agree on the exact price before treatment, based on product quantity and your individual plan.",
-                          ru: "Точную стоимость согласуем до процедуры с учётом количества препарата и индивидуального плана.",
+                          lv: "Precīzu cenu saskaņosim pirms procedūras atbilstoši tās apjomam, izvēlētajām zonām un individuālajam plānam.",
+                          en: "We will agree on the exact price before treatment, based on its extent, chosen areas and your individual plan.",
+                          ru: "Точную стоимость согласуем до процедуры с учётом её объёма, выбранных зон и индивидуального плана.",
                         }[lang]
                       }
                     </small>
