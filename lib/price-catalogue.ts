@@ -219,9 +219,9 @@ export const standaloneFacialServices: Service[] = [
     'milia-comedone-extraction',
     text('Mīliju un komedonu ekstrakcija','Milia and comedone extraction','Удаление милиумов и комедонов'),
     text(
-      'Atsevišķa procedūra mīliju un komedonu manuālai izņemšanai. Cena atkarīga no to daudzuma un apstrādes apjoma.',
-      'A standalone treatment for the manual extraction of milia and comedones. The price depends on their number and the extent of the treatment.',
-      'Отдельная процедура ручного удаления милиумов и комедонов. Стоимость зависит от их количества и объёма работы.',
+      'Atsevišķu veidojumu manuāla izņemšana, piemēram, mīliju vai komedonu ekstrakcija. Cena 10–20 € atkarībā no veidojumu daudzuma un apstrādes apjoma. Cenā iekļauta tikai ekstrakcija, nevis pilna sejas kopšanas procedūra.',
+      'Manual removal of individual skin formations, such as milia or comedones. The price is €10–20, depending on their number and the extent of the extraction. The price includes extraction only, not a full facial treatment.',
+      'Ручное удаление отдельных образований, например милиумов или комедонов. Стоимость 10–20 € в зависимости от их количества и объёма работы. В стоимость входит только экстракция, а не полноценная уходовая процедура для лица.',
     ),
     'face',30,10,'/images/procedure-extraction-v1.webp',{priceMax:20,openingOfferEligible:false},
   ),
