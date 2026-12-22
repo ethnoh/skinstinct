@@ -229,11 +229,11 @@ export const standaloneFacialServices: Service[] = [
     'facial-waxing',
     text('Sejas zonu vaksācija','Facial waxing','Восковая депиляция зон лица'),
     text(
-      'Uzacu formas korekcija, virslūpas, zoda vai citu nevēlamo sejas matiņu noņemšana ar vasku. Viena zona maksā 10 €, vairākas zonas 15 €. Sejas kopšanas procedūras ietvaros, iepriekš vienojoties, vaksācija ir iekļauta procedūras cenā. Pieejama arī kā atsevišķa procedūra.',
-      'Eyebrow shaping and waxing of the upper lip, chin or other unwanted facial hair. One area costs €10; multiple areas cost €15. By prior agreement, facial waxing is included in the price of a facial treatment. It can also be booked separately.',
-      'Коррекция формы бровей, удаление воском волосков над верхней губой, на подбородке или в других зонах лица. Одна зона стоит 10 €, несколько зон 15 €. По предварительной договорённости депиляция входит в стоимость уходовой процедуры для лица. Также доступна отдельно.',
+      'Nevēlamo matiņu noņemšana ar vasku nelielās sejas zonās: uzacu un starpuzacu zonā, virslūpā vai uz zoda. Vīriešiem arī deguna ārējā zonā vai ap bārdas kontūru. Apstrādājamās zonas saskaņojam individuāli. Ilgums 30–45 minūtes. Viena zona maksā 10 €, vairākas zonas 15 €. Sejas kopšanas procedūras ietvaros, iepriekš vienojoties, vaksācija ir iekļauta procedūras cenā. Pieejama arī kā atsevišķa procedūra.',
+      'Waxing of small facial areas: eyebrows, between the eyebrows, upper lip or chin. For men, also the outer nose area or around the beard line. Treatment areas are agreed individually. Duration: 30–45 minutes. One area costs €10; multiple areas cost €15. By prior agreement, facial waxing is included in the price of a facial treatment. It can also be booked separately.',
+      'Удаление воском нежелательных волосков в небольших зонах лица: брови, межбровье, верхняя губа или подбородок. Для мужчин также наружная зона носа или область вокруг контура бороды. Зоны обработки согласуем индивидуально. Продолжительность 30–45 минут. Одна зона стоит 10 €, несколько зон 15 €. По предварительной договорённости депиляция входит в стоимость уходовой процедуры для лица. Также доступна отдельно.',
     ),
-    'face',15,10,'/images/procedure-waxing-v1.webp',{priceMax:15,openingOfferEligible:false},
+    'face',45,10,'/images/procedure-waxing-v1.webp',{durationMin:30,priceMax:15,openingOfferEligible:false},
   ),
 ];
 priceCatalogue.push(...standaloneFacialServices);

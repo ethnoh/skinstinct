@@ -481,6 +481,15 @@ export function db() {
     instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
     insert.run(marker,'true');
   })();
+  instance.transaction(() => {
+    const marker='facial-waxing-duration-release-2026-12-22';
+    if(instance!.prepare('SELECT 1 FROM content WHERE key=?').get(marker))return;
+    const row=instance!.prepare("SELECT value FROM content WHERE key='services'").get() as {value:string};
+    const template=standaloneFacialServices.find(service=>service.id==='facial-waxing')!;
+    const services=(JSON.parse(row.value) as Service[]).map(service=>service.id===template.id?{...service,duration:45,durationMin:30,description:template.description}:service);
+    instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
+    insert.run(marker,'true');
+  })();
   cleanup(instance);
   return instance;
 }
