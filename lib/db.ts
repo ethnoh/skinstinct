@@ -499,6 +499,18 @@ export function db() {
     instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
     insert.run(marker,'true');
   })();
+  instance.transaction(() => {
+    const marker='facial-waxing-copy-cleanup-2026-12-22';
+    if(instance!.prepare('SELECT 1 FROM content WHERE key=?').get(marker))return;
+    const row=instance!.prepare("SELECT value FROM content WHERE key='services'").get() as {value:string};
+    const services=(JSON.parse(row.value) as Service[]).map(service=>service.id==='facial-waxing'?{...service,description:{
+      lv:service.description.lv.replace(' Pieejama arī kā atsevišķa procedūra.',''),
+      en:service.description.en.replace(' It can also be booked separately.',''),
+      ru:service.description.ru.replace(' Также доступна отдельно.',''),
+    }}:service);
+    instance!.prepare("UPDATE content SET value=? WHERE key='services'").run(JSON.stringify(services));
+    insert.run(marker,'true');
+  })();
   cleanup(instance);
   return instance;
 }
