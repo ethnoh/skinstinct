@@ -4,6 +4,7 @@ import { HttpError } from "./security";
 import type { Block, Booking } from "./types";
 import { BOOKING_START } from './opening-offer';
 import {isPublicHoliday} from './holidays';
+import {withInjectionChoice} from './injection-choice';
 
 export const TIMEZONE = "Europe/Riga";
 export function today() {
@@ -28,7 +29,7 @@ export function validHorizon(date: string) {
 }
 export function getSlots(date: string, serviceId: string, options: { admin?: boolean } = {}) {
   const admin = options.admin === true;
-  const service = getServices().find(
+  const service = withInjectionChoice(getServices()).find(
     (s) => s.id === serviceId && s.active && (admin || s.bookable !== false),
   );
   if (!service) throw new HttpError(404, "SERVICE_NOT_FOUND");

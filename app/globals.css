@@ -1024,6 +1024,7 @@ main {
   padding-left: 12px;
   border-left: 1px solid var(--line);
 }
+.injection-options-toggle { margin: 12px 0 4px 16px; max-width: calc(100% - 16px); text-align: left; }
 .admin-reschedule-form { margin-top: 20px; padding: 22px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); color: var(--ink); }
 .admin-reschedule-form h3 { margin: 0; }
 .admin-booking-day .admin-reschedule-form h3 { padding: 0; border: 0; color: var(--ink); }

@@ -6,6 +6,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { z } from "zod";
 import { dataDir, db, getArticles, getServices, getSettings, setContent } from "@/lib/db";
+import {withInjectionChoice} from '@/lib/injection-choice';
 import { priceForDate } from '@/lib/opening-offer';
 import {BOOKING_START} from '@/lib/opening-offer';
 import {isPublicHoliday} from '@/lib/holidays';
@@ -238,7 +239,7 @@ export async function POST(request: NextRequest, context: Context) {
       const id = randomUUID();
       const result = db()
         .transaction(() => {
-          const service = getServices().find((s) => s.id === input.serviceId && s.active && s.bookable !== false);
+          const service = withInjectionChoice(getServices()).find((s) => s.id === input.serviceId && s.active && s.bookable !== false);
           if (!service) throw new HttpError(404, "SERVICE_NOT_FOUND");
           if (!getSlots(input.date, service.id).some((s) => s.time === input.time && s.available))
             throw new HttpError(409, "SLOT_UNAVAILABLE");
@@ -389,7 +390,7 @@ export async function POST(request: NextRequest, context: Context) {
         const code = randomBytes(8).toString("hex").toUpperCase();
         const booking = db()
           .transaction(() => {
-            const service = getServices().find((item) => item.id === input.serviceId && item.active);
+            const service = withInjectionChoice(getServices()).find((item) => item.id === input.serviceId && item.active);
             if (!service) throw new HttpError(404, "SERVICE_NOT_FOUND");
             if (
               !getSlots(input.date, service.id, { admin: true }).some(

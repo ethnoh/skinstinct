@@ -1,6 +1,7 @@
 "use client";
 import {NotificationStatus} from './notification-status';
 import {BookingReschedule} from './booking-reschedule';
+import {withInjectionChoice} from '@/lib/injection-choice';
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -342,7 +343,7 @@ export function Admin() {
     day: "2-digit",
   }).format(new Date());
   const bookings = state?.bookings || [];
-  const phoneBookingServices = services.filter((service) => service.active);
+  const phoneBookingServices = withInjectionChoice(services).filter((service) => service.active);
   const bookingDateMin = today < BOOKING_START ? BOOKING_START : today;
   const bookingDateMaxValue = new Date(`${today}T12:00:00Z`);
   bookingDateMaxValue.setUTCDate(bookingDateMaxValue.getUTCDate() + 90);

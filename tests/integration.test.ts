@@ -578,6 +578,22 @@ test('introductory visit reserves 90 minutes and has no invented fixed price', a
   assert.equal(booking.quoted_price_max,null);
 });
 
+test('generic injection choice books without a product and preserves a price range',async()=>{
+  const serviceId='injection-treatment';
+  const availability=await(await fetch(`${origin}/api/availability?month=2026-12&service=${serviceId}`)).json();
+  const date=Object.keys(availability.days).find(day=>availability.days[day]>0)!;assert.ok(date);
+  const slots=await(await fetch(`${origin}/api/availability?date=${date}&service=${serviceId}`)).json();
+  const time=slots.slots.find((slot:{available:boolean})=>slot.available).time;
+  const response=await post('/api/bookings',{serviceId,date,time,lang:'lv',name:'Generic Injection QA',phone:'+37120000008',consent:true});
+  assert.equal(response.status,200);
+  const {booking}=await response.json();
+  assert.equal(booking.service_id,serviceId);assert.equal(booking.service_title,'Injekciju procedūras');
+  assert.equal(booking.end_min-booking.start_min,60);
+  assert.equal(booking.quoted_price_min,130);assert.equal(booking.quoted_price_max,230);
+  const occupied=await(await fetch(`${origin}/api/availability?date=${date}&service=biorevitalisation`)).json();
+  assert.equal(occupied.slots.find((slot:{time:string})=>slot.time===time).available,false);
+});
+
 test("Europe/Riga calendar conversion respects daylight saving changes", () => {
   assert.equal(startDate("2026-10-24", 600).toISOString(), "2026-10-24T07:00:00.000Z");
   assert.equal(startDate("2026-10-25", 600).toISOString(), "2026-10-25T08:00:00.000Z");

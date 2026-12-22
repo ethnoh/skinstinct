@@ -25,6 +25,7 @@ import {OpeningOffer} from './opening-offer';
 import {bookingFollowup,bookingAccess} from '@/lib/booking-communication';
 import {PhoneText} from './phone-text';
 import { TreatmentPrice } from './treatment-price';
+import {injectionChoice,withInjectionChoice,INJECTION_CHOICE_ID} from '@/lib/injection-choice';
 
 type Slots = { time: string; available: boolean }[];
 export function BookingWidget({
@@ -39,7 +40,7 @@ export function BookingWidget({
   initialToday: string;
 }) {
   const ru = lang === "ru";
-  const active = services.filter((s) => s.active && s.bookable !== false);
+  const active = withInjectionChoice(services).filter((s) => s.active && s.bookable !== false);
   const firstDate = initialToday < BOOKING_START ? BOOKING_START : initialToday;
   const [serviceId, setService] = useState(active[0]?.id || "");
   const [injectionsOpen, setInjectionsOpen] = useState(false);
@@ -48,15 +49,10 @@ export function BookingWidget({
   const [month, setMonth] = useState(firstDate.slice(0, 7));
   const [date, setDate] = useState("");
   const priceDate = date || `${month}-01`;
-  const injections = active.filter((s) => s.group === 'injections');
+  const injections = active.filter((s) => s.group === 'injections' && s.id!==INJECTION_CHOICE_ID);
   const beforeInjections = active.filter((s) => s.group !== 'injections' && s.group !== 'massage');
   const massages = active.filter((s) => s.group === 'massage');
-  const injectionPrices = injections.flatMap((s) => s.price === null ? [] : [s.price, s.priceMax ?? s.price]);
-  const injectionRange = injections.length ? {
-    ...injections[0],
-    price: injections.some((s) => s.price === null) ? null : Math.min(...injectionPrices),
-    priceMax: injections.some((s) => s.price === null) ? null : Math.max(...injectionPrices),
-  } : null;
+  const injectionRange = injectionChoice(services);
   const [time, setTime] = useState("");
   const [days, setDays] = useState<Record<string, number>>({});
   const [slots, setSlots] = useState<Slots>([]);
@@ -224,7 +220,7 @@ export function BookingWidget({
       <span className="service-option-copy">
         <strong>{s.title[lang]}</strong>
         <small>{serviceDuration(s, lang)}</small>
-        {s.id === 'introductory-treatment' && <small>{s.description[lang]}</small>}
+        {(s.id === 'introductory-treatment'||s.id===INJECTION_CHOICE_ID) && <small>{s.description[lang]}</small>}
       </span>
       <strong className="service-option-price">
         <TreatmentPrice service={s} lang={lang} date={priceDate} />
@@ -391,19 +387,23 @@ export function BookingWidget({
               {injectionRange && <div className="booking-injections">
                 <button
                   type="button"
-                  className={`service-option ${service?.group === 'injections' ? 'selected' : ''}`}
+                  className={`service-option ${serviceId===INJECTION_CHOICE_ID ? 'selected' : ''}`}
                   data-service-group="injections"
-                  aria-expanded={injectionsOpen}
-                  aria-controls="booking-injection-options"
-                  onClick={() => {setStarted(true);setInjectionsOpen(!injectionsOpen)}}
+                  data-service-id={INJECTION_CHOICE_ID}
+                  onClick={() => {setStarted(true);setService(INJECTION_CHOICE_ID);setDate('');setTime('');setStep(2)}}
                 >
-                  <span className="radio-mark">{service?.group === 'injections' && <span />}</span>
+                  <span className="radio-mark">{serviceId===INJECTION_CHOICE_ID && <span />}</span>
                   <span className="service-option-copy">
                     <strong>{{lv:'Injekciju procedūras',en:'Injectable treatments',ru:'Инъекционные процедуры'}[lang]}</strong>
-                    <small>{{lv:'Izvēlies preparātu',en:'Choose a product',ru:'Выбери препарат'}[lang]}</small>
+                    <small>{serviceDuration(injectionRange,lang)}</small>
+                    <small>{{lv:'Preparātu izvēlēsimies vizītes laikā',en:'Choose the product during your visit',ru:'Препарат выберем на визите'}[lang]}</small>
                   </span>
                   <strong className="service-option-price"><TreatmentPrice service={injectionRange} lang={lang} date={priceDate}/></strong>
-                  {injectionsOpen ? <ChevronLeft size={18} className="injection-group-chevron open"/> : <ChevronRight size={18} className="injection-group-chevron"/>}
+                  <ChevronRight size={18}/>
+                </button>
+                <button type="button" className="text-button injection-options-toggle" aria-expanded={injectionsOpen} aria-controls="booking-injection-options" onClick={()=>setInjectionsOpen(!injectionsOpen)}>
+                  {{lv:'Vai izvēlies konkrētu preparātu',en:'Or choose a specific product',ru:'Или выбери конкретный препарат'}[lang]}
+                  {injectionsOpen?<ChevronLeft size={16}/>:<ChevronRight size={16}/>}
                 </button>
                 <div id="booking-injection-options" className="booking-injection-options" hidden={!injectionsOpen}>
                   {injections.map(renderServiceOption)}
@@ -425,6 +425,7 @@ export function BookingWidget({
               <p>
                 {service?.title[lang]} · {service && serviceDuration(service, lang)} · Europe/Riga
               </p>
+              {serviceId===INJECTION_CHOICE_ID && <p>{service?.description[lang]}</p>}
               {service && (
                 <p className="selected-treatment-price">
                   <span>{{ lv: "Cena", en: "Price", ru: "Стоимость" }[lang]}</span>
